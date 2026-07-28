@@ -2,6 +2,7 @@
 
 **Goal:** Scaffold the stack and structure so every later phase has a home.
 **Blueprint refs:** §27, §28
+**Agents:** `web-agent` (lead — scaffold, routing, scripts) · `game-engine-agent` (core types) · `backend-agent` (Supabase project + env)
 
 ## Tasks
 

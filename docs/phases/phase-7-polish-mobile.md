@@ -2,6 +2,7 @@
 
 **Goal:** Feels like a real mobile game; accessible; extra themes.
 **Blueprint refs:** §12, §22, §24, §25
+**Agents:** `web-agent` (lead — gestures, touch controls, responsive breakpoints) · `design-agent` (accessibility settings, remaining themes)
 
 ## Tasks
 

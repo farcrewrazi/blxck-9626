@@ -2,6 +2,7 @@
 
 **Goal:** Scores persist, guests convert, leaderboard works.
 **Blueprint refs:** §16, §17, §18, §19
+**Agents:** `backend-agent` (lead — migrations, RLS, auth, validation) · `web-agent` (leaderboard page, conversion prompt)
 
 ## Tasks
 

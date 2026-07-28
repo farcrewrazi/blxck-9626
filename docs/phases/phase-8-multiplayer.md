@@ -2,6 +2,7 @@
 
 **Goal:** Two friends, one link, real garbage exchange. Most shareable feature.
 **Blueprint refs:** §9, §10, §29
+**Agents:** `backend-agent` (lead — rooms, realtime channels, result persistence) · `game-engine-agent` (event protocol, local engine sync) · `web-agent` (lobby, invite flow)
 
 ## Tasks
 

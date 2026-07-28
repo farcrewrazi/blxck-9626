@@ -2,6 +2,7 @@
 
 **Goal:** A fully playable solo Tetris engine, framework-agnostic and testable headlessly.
 **Blueprint refs:** §14, §26, §28 · Difficulty: `docs/difficulty-system.md`
+**Agents:** `game-engine-agent` (lead — sole owner of `src/game/`)
 
 ## Tasks
 

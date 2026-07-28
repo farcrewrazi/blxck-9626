@@ -2,6 +2,7 @@
 
 **Goal:** Identity. Theme switching feels instant; music is part of gameplay, not decoration.
 **Blueprint refs:** §5, §6, §20, §22, §23
+**Agents:** `design-agent` (lead — theme tokens, typography, CRT, motion) · `audio-agent` (lead — soundtracks, SFX, dynamic layers) · `web-agent` (configurator wiring)
 
 ## Tasks
 

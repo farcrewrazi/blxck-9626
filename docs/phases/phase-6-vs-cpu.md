@@ -2,6 +2,7 @@
 
 **Goal:** Competitive tension against bots with distinct personalities.
 **Blueprint refs:** §8, §10 · Difficulty: `docs/difficulty-system.md`
+**Agents:** `game-engine-agent` (lead — CPU AI, garbage system) · `design-agent` (attack feedback, VS layout) · `audio-agent` (attack bass hits)
 
 ## Tasks
 

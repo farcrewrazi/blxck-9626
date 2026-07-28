@@ -2,6 +2,7 @@
 
 **Goal:** Post-submission retention features. Each item is independently shippable.
 **Blueprint refs:** §31, §32, §33
+**Agents:** per item — Daily Challenge: `backend-agent` + `web-agent` · Profiles/Friends: `web-agent` + `backend-agent` · Time Machine: `design-agent` + `audio-agent` · Sprint/Time Attack: `game-engine-agent`
 
 ## Tasks
 

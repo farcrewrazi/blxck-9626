@@ -8,6 +8,16 @@ Universal context for any AI agent working in this repository.
 
 North-star rule: **the gameplay should feel familiar within five seconds, while everything surrounding it should feel new.**
 
+## ⚠️ Source of truth — read before writing any code
+
+**`docs/blueprint.md` is the single source of truth for this product.** Every agent, in every session, must:
+
+1. **Read `docs/blueprint.md` before implementing anything.** Do not rely on memory of it — re-read the sections relevant to the current task.
+2. **Follow the blueprint standard exactly** — scoring tables (§14), schemas (§17), controls (§26), state shapes (§28), realtime events (§29), UX flows (§3, §4, §9, §15). Do not improvise alternatives.
+3. **For anything difficulty-related, also read `docs/difficulty-system.md`** — gravity curve, difficulty tiers and CPU profiles are defined there and are binding.
+4. If a task seems to conflict with the blueprint, **stop and ask the user** instead of silently deviating.
+5. Phase docs (`docs/phases/`) and agent docs (`agents/`) are derived from the blueprint — if they ever disagree, **the blueprint wins**.
+
 ## Stack
 
 - Next.js (App Router) + TypeScript
@@ -68,6 +78,6 @@ Work follows `docs/phases/` strictly in order. Each phase has a Definition of Do
 
 ## Key docs
 
-- `docs/blueprint.md` — full product blueprint (source of truth)
+- `docs/blueprint.md` — **FULL PRODUCT BLUEPRINT · MANDATORY READING · OVERRIDES ALL OTHER DOCS**
+- `docs/difficulty-system.md` — **binding spec for gravity, difficulty tiers, CPU AI**
 - `docs/README.md` — phase index
-- `docs/difficulty-system.md` — gravity curve, difficulty tiers, CPU profiles

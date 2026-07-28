@@ -2,6 +2,7 @@
 
 **Goal:** Play a complete solo game in the browser: start → play → game over → results → replay.
 **Blueprint refs:** §11, §15, §25
+**Agents:** `web-agent` (lead — board renderer, layout, engine→React wiring) · `design-agent` (HUD styling, score animation)
 
 ## Tasks
 

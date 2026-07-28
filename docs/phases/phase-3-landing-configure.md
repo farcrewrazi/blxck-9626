@@ -2,6 +2,7 @@
 
 **Goal:** Strong first impression; gameplay reachable in 1–2 clicks (pillar: Instant Play).
 **Blueprint refs:** §2, §3, §4
+**Agents:** `web-agent` (lead — routes, configurator logic, config persistence) · `design-agent` (hero animation, landing sections, preview styling)
 
 ## Tasks
 
