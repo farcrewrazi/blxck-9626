@@ -10,6 +10,8 @@ import { loadGameConfig } from "@/lib/gameConfig";
 import { GameHUD } from "@/components/game/GameHUD";
 import { PauseModal } from "@/components/game/PauseModal";
 import { GameOverModal } from "@/components/game/GameOverModal";
+import { useGameAudio } from "@/lib/audio/useGameAudio";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 
 type GameOverSummary = {
   sessionId: string;
@@ -28,6 +30,7 @@ function readPersonalBest(): number {
 
 export default function GamePage() {
   const router = useRouter();
+  const { setTheme } = useTheme();
   const engineRef = useRef<Engine | null>(null);
   const [state, setState] = useState<GameState | null>(null);
   const [highScore, setHighScore] = useState(0);
@@ -50,7 +53,9 @@ export default function GamePage() {
   }, []);
 
   useEffect(() => {
-    const engine = createEngine({ ...loadGameConfig(), mode: "solo" });
+    const config = loadGameConfig();
+    setTheme(config.theme);
+    const engine = createEngine({ ...config, mode: "solo" });
     engineRef.current = engine;
     engine.start();
     setState({ ...engine.getState() });
@@ -107,7 +112,7 @@ export default function GamePage() {
       unbind();
       cancelAnimationFrame(rafRef.current);
     };
-  }, [togglePause]);
+  }, [togglePause, setTheme]);
 
   const restart = useCallback(() => {
     const engine = engineRef.current;
@@ -121,6 +126,9 @@ export default function GamePage() {
   const quitToMenu = useCallback(() => {
     router.push("/");
   }, [router]);
+
+  const config = engineRef.current?.getConfig() ?? null;
+  useGameAudio({ state, soundtrack: config?.soundtrack ?? "breakbeat", active: !!state });
 
   if (!state) return null;
 

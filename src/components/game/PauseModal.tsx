@@ -4,6 +4,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArcadeButton } from "@/components/ui/ArcadeButton";
 import { useAccessibility } from "@/lib/accessibility";
+import { getAudioSettings, updateAudioSettings } from "@/lib/audio/sfx";
+import { setMusicVolume, setMusicMuted } from "@/lib/audio/music";
 
 type PauseModalProps = {
   onResume: () => void;
@@ -57,9 +59,43 @@ function PrefToggle({
   );
 }
 
+function VolumeSlider({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="flex w-full items-center justify-between gap-3 px-2 py-2">
+      <span className="text-[11px] font-medium tracking-hud text-[color:var(--text-mid)]">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={Math.round(value * 100)}
+        onChange={(e) => onChange(Number(e.target.value) / 100)}
+        className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-white/[0.12] accent-[color:var(--accent)]"
+        aria-label={label}
+      />
+    </div>
+  );
+}
+
 export function PauseModal({ onResume, onRestart, onQuit }: PauseModalProps) {
   const [showSettings, setShowSettings] = useState(false);
   const prefs = useAccessibility();
+  const [audio, setAudio] = useState(() => getAudioSettings());
+
+  const patchAudio = (patch: Partial<typeof audio>) => {
+    const next = { ...audio, ...patch };
+    setAudio(next);
+    updateAudioSettings(patch);
+    if (patch.musicVolume !== undefined) setMusicVolume(patch.musicVolume);
+    if (patch.muted !== undefined) setMusicMuted(patch.muted);
+  };
 
   return (
     <motion.div
@@ -109,6 +145,24 @@ export function PauseModal({ onResume, onRestart, onQuit }: PauseModalProps) {
             className="overflow-hidden"
           >
             <div className="mt-4 rounded-md border border-white/[0.06] bg-black/25 p-2">
+              <p className="panel-title px-2 pb-1 pt-1">Audio</p>
+              <VolumeSlider
+                label="MUSIC"
+                value={audio.musicVolume}
+                onChange={(v) => patchAudio({ musicVolume: v })}
+              />
+              <VolumeSlider
+                label="SFX"
+                value={audio.sfxVolume}
+                onChange={(v) => patchAudio({ sfxVolume: v })}
+              />
+              <PrefToggle
+                label="MUTE ALL"
+                checked={audio.muted}
+                onChange={(v) => patchAudio({ muted: v })}
+              />
+            </div>
+            <div className="mt-2 rounded-md border border-white/[0.06] bg-black/25 p-2">
               <p className="panel-title px-2 pb-1 pt-1">Accessibility</p>
               <PrefToggle
                 label="REDUCE MOTION"

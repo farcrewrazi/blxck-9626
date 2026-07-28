@@ -9,6 +9,7 @@ import { createSessionId, loadGameConfig, saveGameConfig } from "@/lib/gameConfi
 import { DIFFICULTY_LABELS, MODE_LABELS, SOUNDTRACK_LABELS, STAGE_LABELS, THEME_LABELS } from "@/lib/labels";
 import { MiniGamePreview } from "@/components/configurator/MiniGamePreview";
 import { LookStep, ModeStep, SoundStep, StageStep } from "@/components/configurator/steps";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 
 const STEPS = [
   { id: "look", num: "01", label: "LOOK", title: "CHOOSE YOUR LOOK", sub: "Theme restyles the rig instantly — even mid-game." },
@@ -25,6 +26,7 @@ const STEP_COPY: Record<(typeof STEPS)[number]["id"], { title: string; sub: stri
 export function Configurator() {
   const router = useRouter();
   const params = useSearchParams();
+  const { setTheme } = useTheme();
   const [config, setConfig] = useState<GameConfig | null>(null);
   const [step, setStep] = useState(() => {
     const requested = params.get("step");
@@ -34,12 +36,17 @@ export function Configurator() {
   const [dir, setDir] = useState(1);
 
   useEffect(() => {
-    setConfig(loadGameConfig());
-  }, []);
+    const loaded = loadGameConfig();
+    setConfig(loaded);
+    setTheme(loaded.theme);
+  }, [setTheme]);
 
   useEffect(() => {
-    if (config) saveGameConfig(config);
-  }, [config]);
+    if (config) {
+      saveGameConfig(config);
+      setTheme(config.theme);
+    }
+  }, [config, setTheme]);
 
   const patch = useCallback((p: Partial<GameConfig>) => {
     setConfig((prev) => (prev ? { ...prev, ...p } : prev));

@@ -19,6 +19,12 @@
   --text-mid: #9db1d1;
   --text-low: #5a6c8f;
 
+  --accent: #22d3ee;
+  --accent-glow: rgba(34, 211, 238, 0.35);
+  --board-bg: #060b16;
+  --board-border: rgba(34, 211, 238, 0.3);
+  --grid-line: rgba(94, 130, 195, 0.045);
+
   --dur-fast: 150ms;
   --dur-panel: 200ms;
   --dur-base: 250ms;

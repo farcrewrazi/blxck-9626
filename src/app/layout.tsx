@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Press_Start_2P, Space_Grotesk } from "next/font/google";
 import { AccessibilityProvider } from "@/lib/accessibility";
+import { ThemeProvider } from "@/lib/theme/ThemeProvider";
 import "./globals.css";
 
 const display = Press_Start_2P({
@@ -30,7 +31,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${ui.variable}`}>
       <body className="font-ui antialiased">
-        <AccessibilityProvider>{children}</AccessibilityProvider>
+        <AccessibilityProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </AccessibilityProvider>
       </body>
     </html>
   );

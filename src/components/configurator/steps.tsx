@@ -14,6 +14,8 @@ import {
 } from "@/lib/visuals";
 import { DIFFICULTY_LABELS, MODE_LABELS } from "@/lib/labels";
 import { ThemeSwatch } from "@/components/landing/ThemeSwatch";
+import { previewTrack, stopPreview } from "@/lib/audio/music";
+import { playSfx, initAudio } from "@/lib/audio/sfx";
 
 type StepProps = {
   config: GameConfig;
@@ -170,7 +172,15 @@ export function SoundStep({ config, onPatch }: StepProps) {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setPreviewing((p) => (p === id ? null : id));
+                  initAudio();
+                  if (previewing === id) {
+                    stopPreview();
+                    setPreviewing(null);
+                  } else {
+                    previewTrack(id);
+                    setPreviewing(id);
+                    playSfx("buttonClick");
+                  }
                 }}
                 className="rounded-sm border border-white/[0.1] px-2 py-1 text-[8px] font-bold tracking-hud text-[color:var(--text-mid)] transition-colors hover:border-[color:var(--card-accent)] hover:text-[color:var(--card-accent)]"
               >
