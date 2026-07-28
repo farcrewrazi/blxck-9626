@@ -13,7 +13,6 @@ export type InputAction =
 const KEY_MAP: Record<string, InputAction> = {
   ArrowLeft: "move-left",
   ArrowRight: "move-right",
-  ArrowDown: "soft-drop",
   " ": "rotate-cw",
   ArrowUp: "rotate-cw",
   x: "rotate-cw",
@@ -25,8 +24,31 @@ const KEY_MAP: Record<string, InputAction> = {
   Escape: "pause",
 };
 
+const SOFT_DROP_REPEAT_MS = 50;
+
 export function bindInput(engine: Engine, onPauseToggle?: () => void): () => void {
+  let softDropInterval: ReturnType<typeof setInterval> | null = null;
+
+  function startSoftDrop() {
+    if (softDropInterval) return;
+    engine.softDrop();
+    softDropInterval = setInterval(() => engine.softDrop(), SOFT_DROP_REPEAT_MS);
+  }
+
+  function stopSoftDrop() {
+    if (softDropInterval) {
+      clearInterval(softDropInterval);
+      softDropInterval = null;
+    }
+  }
+
   function handleKeyDown(e: KeyboardEvent) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      startSoftDrop();
+      return;
+    }
+
     const action = KEY_MAP[e.key];
     if (!action) return;
     e.preventDefault();
@@ -37,12 +59,6 @@ export function bindInput(engine: Engine, onPauseToggle?: () => void): () => voi
         break;
       case "move-right":
         engine.moveRight();
-        break;
-      case "soft-drop":
-        engine.softDrop();
-        break;
-      case "hard-drop":
-        engine.hardDrop();
         break;
       case "rotate-cw":
         engine.rotateCW();
@@ -59,6 +75,15 @@ export function bindInput(engine: Engine, onPauseToggle?: () => void): () => voi
     }
   }
 
+  function handleKeyUp(e: KeyboardEvent) {
+    if (e.key === "ArrowDown") stopSoftDrop();
+  }
+
   window.addEventListener("keydown", handleKeyDown);
-  return () => window.removeEventListener("keydown", handleKeyDown);
+  window.addEventListener("keyup", handleKeyUp);
+  return () => {
+    stopSoftDrop();
+    window.removeEventListener("keydown", handleKeyDown);
+    window.removeEventListener("keyup", handleKeyUp);
+  };
 }
