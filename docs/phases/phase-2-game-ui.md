@@ -6,16 +6,16 @@
 
 ## Tasks
 
-- [ ] `GameBoard.tsx` — render `GameState.board` + active piece + ghost piece (DOM + Tailwind; canvas only if perf demands)
-- [ ] Wire engine → React via `requestAnimationFrame` in `/game/:sessionId`
-- [ ] Desktop layout per §11: left panel (Hold, Score, Lines) · board · right panel (Next, Level, Combo)
-- [ ] `NextPiece.tsx`, `HoldPiece.tsx`, animated `ScoreCounter`
-- [ ] Pause overlay (`Esc`)
-- [ ] Results screen `/result/:sessionId` per §15: score, lines, level, max combo, time, `NEW PERSONAL BEST` flag, `[ PLAY AGAIN ]` `[ CHANGE MODE ]`
-- [ ] Board scales by viewport height: `boardHeight = min(78vh, availableWidth * boardRatio)` (§25)
+- [x] `GameBoard.tsx` — render `GameState.board` + active piece + ghost piece (DOM + Tailwind; canvas only if perf demands)
+- [x] Wire engine → React via `requestAnimationFrame` in `/game/:sessionId`
+- [x] Desktop layout per §11: left panel (Hold, Score, Lines) · board · right panel (Next, Level, Combo)
+- [x] `NextPiece.tsx`, `HoldPiece.tsx`, animated `ScoreCounter`
+- [x] Pause overlay (`Esc`)
+- [x] Results screen `/result/:sessionId` per §15: score, lines, level, max combo, time, `NEW PERSONAL BEST` flag, `[ PLAY AGAIN ]` `[ CHANGE MODE ]`
+- [x] Board scales by viewport height: `boardHeight = min(78vh, availableWidth * boardRatio)` (§25)
 
 ## Definition of Done
 
-- Full solo loop playable end-to-end in browser
-- Board never clipped on a 13" laptop
-- `lint` + `typecheck` pass
+- [x] Full solo loop playable end-to-end in browser
+- [x] Board never clipped on a 13" laptop
+- [x] `lint` + `typecheck` pass

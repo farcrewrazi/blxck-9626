@@ -6,10 +6,10 @@
 
 ## Tasks
 
-- [ ] Scaffold Next.js (App Router) + TypeScript + Tailwind CSS
-- [ ] Install (do not wire yet): `framer-motion`, `howler`, `@supabase/supabase-js`
-- [ ] Create Supabase project; add `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- [ ] Create folder structure:
+- [x] Scaffold Next.js (App Router) + TypeScript + Tailwind CSS
+- [x] Install (do not wire yet): `framer-motion`, `howler`, `@supabase/supabase-js`
+- [x] Create Supabase project; add `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- [x] Create folder structure:
   ```text
   src/game/          engine.ts board.ts pieces.ts collision.ts
                      scoring.ts rotation.ts input.ts config/
@@ -18,14 +18,14 @@
   src/lib/           supabase.ts
   src/app/           routes
   ```
-- [ ] Add scripts: `lint`, `typecheck`
-- [ ] Define core types in `src/game/types.ts` per blueprint §28:
+- [x] Add scripts: `lint`, `typecheck`
+- [x] Define core types in `src/game/types.ts` per blueprint §28:
   - `GameState` (board, activePiece, nextPieces, heldPiece, score, level, lines, combo, status)
   - `GameConfig` (mode, theme, soundtrack, stage, difficulty)
   - `Piece`, `Cell`, `ThemeId`, `SoundtrackId`, `StageId`, `Difficulty`
 
 ## Definition of Done
 
-- `npm run dev` renders a placeholder page
-- `npm run lint` and `npm run typecheck` pass
-- Types compile with zero `any`
+- [x] `npm run dev` renders a placeholder page
+- [x] `npm run lint` and `npm run typecheck` pass
+- [x] Types compile with zero `any`
