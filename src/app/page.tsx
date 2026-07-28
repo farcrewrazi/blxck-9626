@@ -7,8 +7,8 @@ import { BattleSection } from "@/components/landing/BattleSection";
 
 const KEY_HINTS: Array<[string, string]> = [
   ["← →", "MOVE"],
-  ["↑ / X", "ROTATE"],
-  ["SPACE", "HARD DROP"],
+  ["SPACE", "ROTATE"],
+  ["↓", "SOFT DROP"],
   ["C", "HOLD"],
   ["ESC", "PAUSE"],
 ];

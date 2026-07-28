@@ -17,8 +17,7 @@ type PauseModalProps = {
 const CONTROLS: Array<[string, string]> = [
   ["← →", "MOVE"],
   ["↓", "SOFT DROP"],
-  ["SPACE", "ROTATE →"],
-  ["↑ / X", "ROTATE →"],
+  ["SPACE / ↑ / X", "ROTATE →"],
   ["Z", "ROTATE ←"],
   ["C", "HOLD"],
 ];

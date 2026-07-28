@@ -10,6 +10,7 @@ import { loadGameConfig } from "@/lib/gameConfig";
 import { GameHUD } from "@/components/game/GameHUD";
 import { PauseModal } from "@/components/game/PauseModal";
 import { GameOverModal } from "@/components/game/GameOverModal";
+import { ReadyOverlay, CONTROLS_SEEN_KEY } from "@/components/game/ReadyOverlay";
 import { useGameAudio } from "@/lib/audio/useGameAudio";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 
@@ -48,6 +49,10 @@ export default function GamePage() {
     else if (s.status === "paused") engine.resume();
   }, []);
 
+  const begin = useCallback(() => {
+    engineRef.current?.start();
+  }, []);
+
   useEffect(() => {
     setHighScore(readPersonalBest());
   }, []);
@@ -57,7 +62,11 @@ export default function GamePage() {
     setTheme(config.theme);
     const engine = createEngine({ ...config, mode: "solo" });
     engineRef.current = engine;
-    engine.start();
+    let controlsSeen = false;
+    try {
+      controlsSeen = localStorage.getItem(CONTROLS_SEEN_KEY) === "1";
+    } catch {}
+    if (controlsSeen) engine.start();
     setState({ ...engine.getState() });
 
     const unbind = bindInput(engine, togglePause);
@@ -149,6 +158,10 @@ export default function GamePage() {
       />
 
       <AnimatePresence>
+        {state.status === "ready" && (
+          <ReadyOverlay config={engine.getConfig()} onStart={begin} />
+        )}
+
         {paused && !gameOver && (
           <PauseModal
             onResume={togglePause}

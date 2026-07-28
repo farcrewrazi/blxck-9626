@@ -98,6 +98,8 @@ export function GameBoard({
   const prevActiveRef = useRef(activePiece);
   const prevLinesRef = useRef(lines);
   const prevLevelRef = useRef(level);
+  const eventIdRef = useRef(0);
+  const nextEventId = () => ++eventIdRef.current;
   const [shakeKey, setShakeKey] = useState(0);
   const [flash, setFlash] = useState<{ id: number; rows: number[]; tetris: boolean } | null>(null);
   const [callout, setCallout] = useState<Callout | null>(null);
@@ -119,7 +121,7 @@ export function GameBoard({
       (c) => c.y >= 0 && c.y < BOARD_HEIGHT && c.x >= 0 && c.x < BOARD_WIDTH
     );
     setImpact({
-      id: Date.now(),
+      id: nextEventId(),
       hardDrop: rest.y - lockedPiece.y >= 3,
       cells: impactCells,
       color: palette[lockedPiece.type],
@@ -129,15 +131,15 @@ export function GameBoard({
     prevLinesRef.current = lines;
     if (diff > 0) {
       const tetris = diff >= 4;
-      setFlash({ id: Date.now(), rows: clearedRowIndices(prevBoard, lockedPiece), tetris });
-      setCallout({ id: Date.now(), label: CLEAR_LABELS[diff] ?? "CLEAR", combo, tetris });
+      setFlash({ id: nextEventId(), rows: clearedRowIndices(prevBoard, lockedPiece), tetris });
+      setCallout({ id: nextEventId(), label: CLEAR_LABELS[diff] ?? "CLEAR", combo, tetris });
     }
   }, [board, activePiece, lines, combo, palette]);
 
   useEffect(() => {
     if (level === prevLevelRef.current) return;
     prevLevelRef.current = level;
-    setLevelBanner({ id: Date.now(), level });
+    setLevelBanner({ id: nextEventId(), level });
   }, [level]);
 
   useEffect(() => {
@@ -193,7 +195,7 @@ export function GameBoard({
       <span className="board-corner board-corner-br" aria-hidden />
 
       <div
-        key={shakeKey}
+        key={`shake-${shakeKey}`}
         className={`h-full w-full ${shakeKey > 0 ? "animate-lock-shake" : ""}`}
       >
         <div
