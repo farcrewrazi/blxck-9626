@@ -17,14 +17,14 @@ export default function LeaderboardPage() {
         <header className="flex items-center justify-between py-6">
           <Link
             href="/"
-            className="group flex items-center gap-2 text-[10px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:text-arcade-cyan"
+            className="group flex items-center gap-2 text-[10px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:text-[color:var(--accent)]"
           >
             <span className="transition-transform duration-200 group-hover:-translate-x-1">&lt;</span>
             ARCADE
           </Link>
           <Link
             href="/play"
-            className="font-display rounded-md border border-arcade-cyan/50 px-4 py-2.5 text-[9px] tracking-arcade text-arcade-cyan transition-colors hover:bg-arcade-cyan hover:text-arcade-dark"
+            className="arcade-btn font-display rounded-md border border-[color:var(--accent-border)] px-4 py-2.5 text-[9px] tracking-arcade text-[color:var(--accent)] transition-colors hover:bg-[color:var(--accent)] hover:text-[color:var(--on-accent)]"
           >
             CONFIGURE
           </Link>
@@ -33,7 +33,7 @@ export default function LeaderboardPage() {
         <div className="mb-8 text-center">
           <p className="panel-title mb-2">HALL OF FAME</p>
           <h1 className="font-display chroma-title text-xl tracking-arcade text-[color:var(--text-hi)] sm:text-3xl">
-            LEADER<span className="text-arcade-amber">BOARD</span>
+            LEADER<span className="text-[color:var(--accent-3)]">BOARD</span>
           </h1>
         </div>
 

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 function ConfiguratorFallback() {
   return (
     <main className="bg-arcade-stage flex min-h-dvh items-center justify-center">
-      <p className="font-display animate-blink text-[10px] tracking-arcade text-arcade-cyan">
+      <p className="font-display text-glow-accent animate-blink text-[10px] tracking-arcade text-[color:var(--accent)]">
         LOADING RIG_
       </p>
     </main>

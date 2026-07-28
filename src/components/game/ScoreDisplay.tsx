@@ -35,7 +35,7 @@ export function ScoreDisplay({ value, size = "md" }: ScoreDisplayProps) {
   return (
     <span
       key={bump}
-      className={`font-display animate-score-pop text-glow-cyan tabular-nums leading-none text-arcade-cyan ${
+      className={`font-display animate-score-pop text-glow-accent tabular-nums leading-none text-[color:var(--accent)] ${
         size === "lg" ? "text-lg sm:text-xl lg:text-[22px]" : "text-[13px] sm:text-sm lg:text-base"
       }`}
     >

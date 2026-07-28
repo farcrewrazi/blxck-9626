@@ -12,7 +12,7 @@ export function StageDisplay({ stage }: StageDisplayProps) {
   return (
     <Panel title="Stage" accent="purple">
       <div className="flex items-center justify-center py-1">
-        <span className="font-display text-glow-soft text-lg leading-none text-arcade-purple">
+        <span className="font-display text-glow-accent-2 text-lg leading-none text-[color:var(--accent-2)]">
           01
         </span>
       </div>

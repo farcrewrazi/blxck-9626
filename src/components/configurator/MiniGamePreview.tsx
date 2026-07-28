@@ -7,8 +7,10 @@ import { collides, getGhostPosition } from "@/game/collision";
 import { getCells } from "@/game/pieces";
 import { BOARD_HEIGHT, BOARD_WIDTH } from "@/game/types";
 import type { Cell, GameConfig, GameState, Piece, PieceType } from "@/game/types";
-import { CLASSIC_TO_TYPE } from "@/lib/piecePalette";
+import { CLASSIC_TO_TYPE, COLORBLIND_PALETTE } from "@/lib/piecePalette";
+import { useAccessibility } from "@/lib/accessibility";
 import { SOUNDTRACK_VISUALS, STAGE_VISUALS, THEME_VISUALS } from "@/lib/visuals";
+import { activeCellShadow, cellShadow, fxOverlaySpec } from "@/lib/theme/cellStyle";
 import { DIFFICULTY_LABELS, MODE_LABELS, SOUNDTRACK_LABELS, STAGE_LABELS, THEME_LABELS, padScore } from "@/lib/labels";
 
 type MiniGamePreviewProps = {
@@ -123,10 +125,13 @@ export function MiniGamePreview({ config, compact = false }: MiniGamePreviewProp
   const stage = STAGE_VISUALS[config.stage];
   const track = SOUNDTRACK_VISUALS[config.soundtrack];
   const cell = compact ? 7 : 11;
+  const { palette } = useAccessibility();
+  const pieces = palette === "colorblind" ? COLORBLIND_PALETTE : theme.pieces;
+  const overlaySpec = fxOverlaySpec(theme.fx);
 
   const colorFor = (stored: string): string => {
     const type = CLASSIC_TO_TYPE[stored];
-    return type ? theme.pieces[type] : stored;
+    return type ? pieces[type] : stored;
   };
 
   const overlay = new Map<string, "active" | "ghost">();
@@ -144,21 +149,18 @@ export function MiniGamePreview({ config, compact = false }: MiniGamePreviewProp
 
       let style: CSSProperties = { width: cell, height: cell };
       if (isActive && activeType) {
-        const color = theme.pieces[activeType];
+        const color = pieces[activeType];
         style = {
           ...style,
           backgroundColor: color,
-          boxShadow: `0 0 7px ${color}88, inset 0 1px 0 rgba(255,255,255,0.45)`,
+          boxShadow: activeCellShadow(theme.fx, color, 1),
         };
       } else if (stored) {
         const color = colorFor(stored);
         style = {
           ...style,
           backgroundColor: color,
-          boxShadow:
-            theme.fx === "bevel"
-              ? "inset -1px -1px 0 rgba(0,0,0,0.45), inset 1px 1px 0 rgba(255,255,255,0.5)"
-              : `inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.4), 0 0 4px ${color}2e`,
+          boxShadow: cellShadow(theme.fx, color, 1),
         };
       }
       cells.push(<span key={key} style={style} />);
@@ -189,18 +191,8 @@ export function MiniGamePreview({ config, compact = false }: MiniGamePreviewProp
       >
         {cells}
       </div>
-      {(theme.fx === "scanlines" || theme.fx === "lcd") && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              theme.fx === "scanlines"
-                ? "repeating-linear-gradient(to bottom, rgba(0,0,0,0.24) 0px, rgba(0,0,0,0.24) 1px, transparent 1px, transparent 3px)"
-                : "linear-gradient(rgba(15,56,15,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(15,56,15,0.16) 1px, transparent 1px)",
-            backgroundSize: theme.fx === "lcd" ? "3px 3px" : undefined,
-          }}
-          aria-hidden
-        />
+      {overlaySpec && (
+        <div className="pointer-events-none absolute inset-0" style={overlaySpec} aria-hidden />
       )}
       {state?.status === "game-over" && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/60">
@@ -262,7 +254,11 @@ export function MiniGamePreview({ config, compact = false }: MiniGamePreviewProp
       {!compact && (
         <div className="mb-3 flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-[8px] font-semibold tracking-hud text-[color:var(--text-mid)]">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-arcade-red shadow-glow-red" aria-hidden />
+            <span
+              className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--danger)]"
+              style={{ boxShadow: "0 0 6px var(--danger-glow)" }}
+              aria-hidden
+            />
             LIVE PREVIEW
           </span>
           <span

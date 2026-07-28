@@ -22,21 +22,21 @@ export default function Home() {
       <header className="absolute inset-x-0 top-0 z-30">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
           <span className="font-display text-[10px] tracking-arcade text-[color:var(--text-hi)]">
-            BLXCK<span className="text-arcade-magenta">{"//"}</span>
-            <span className="text-arcade-cyan">9626</span>
+            BLXCK<span className="text-[color:var(--accent-2)]">{"//"}</span>
+            <span className="text-[color:var(--accent)]">9626</span>
           </span>
           <nav className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/leaderboard"
-              className="rounded-md border border-transparent px-3 py-2 text-[10px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:border-white/[0.08] hover:text-arcade-cyan"
+              className="rounded-md border border-transparent px-3 py-2 text-[10px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:border-[color:var(--panel-border)] hover:text-[color:var(--accent)]"
             >
               LEADERBOARD
             </Link>
             <span
-              className="flex cursor-not-allowed items-center gap-2 rounded-md border border-white/[0.08] px-3 py-2 text-[10px] font-semibold tracking-hud text-[color:var(--text-low)]"
+              className="flex cursor-not-allowed items-center gap-2 rounded-md border border-[color:var(--panel-border)] px-3 py-2 text-[10px] font-semibold tracking-hud text-[color:var(--text-low)]"
               title="Accounts arrive with the network"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-arcade-amber/80" aria-hidden />
+              <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--accent-3)]" aria-hidden />
               LOGIN
             </span>
           </nav>
@@ -49,8 +49,7 @@ export default function Home() {
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              "radial-gradient(52% 44% at 50% 42%, rgba(5, 7, 15, 0.72), transparent 78%)",
+            background: "radial-gradient(52% 44% at 50% 42%, var(--scrim), transparent 78%)",
           }}
           aria-hidden
         />
@@ -67,11 +66,11 @@ export default function Home() {
             </p>
 
             <h1 className="font-display chroma-title animate-title-hum text-[clamp(24px,5.4vw,54px)] leading-none text-[color:var(--text-hi)]">
-              BLXCK<span className="text-arcade-magenta">{"//"}</span>
-              <span className="text-arcade-cyan">9626</span>
+              BLXCK<span className="text-[color:var(--accent-2)]">{"//"}</span>
+              <span className="text-[color:var(--accent)]">9626</span>
             </h1>
 
-            <p className="font-display mt-7 text-[11px] tracking-arcade text-arcade-cyan text-glow-cyan sm:text-sm">
+            <p className="font-display text-glow-accent mt-7 text-[11px] tracking-arcade text-[color:var(--accent)] sm:text-sm">
               DROP. STACK. SURVIVE.
             </p>
             <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[color:var(--text-mid)]">
@@ -83,7 +82,7 @@ export default function Home() {
               <HeroCta />
             </div>
 
-            <p className="animate-coin-blink mt-7 text-[9px] font-semibold tracking-hud text-arcade-amber">
+            <p className="animate-coin-blink mt-7 text-[9px] font-semibold tracking-hud text-[color:var(--accent-3)]">
               INSERT PLAYER 1 — PRESS PLAY
             </p>
           </div>
@@ -96,15 +95,15 @@ export default function Home() {
 
       <ArenaSection />
 
-      <div className="mx-auto h-px w-full max-w-6xl bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" aria-hidden />
+      <div className="mx-auto h-px w-full max-w-6xl bg-gradient-to-r from-transparent via-[color:var(--panel-border)] to-transparent" aria-hidden />
 
       <BattleSection />
 
-      <div className="mx-auto h-px w-full max-w-6xl bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" aria-hidden />
+      <div className="mx-auto h-px w-full max-w-6xl bg-gradient-to-r from-transparent via-[color:var(--panel-border)] to-transparent" aria-hidden />
 
       <TopScores />
 
-      <footer className="relative border-t border-white/[0.06] bg-black/40">
+      <footer className="relative border-t border-[color:var(--hud-inset-border)] bg-[color:var(--hud-inset)]">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-6 px-4 py-10 sm:px-6">
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             {KEY_HINTS.map(([key, action]) => (

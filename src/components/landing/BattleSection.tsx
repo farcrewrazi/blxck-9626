@@ -73,7 +73,7 @@ export function BattleSection() {
       >
         <p className="panel-title mb-2">SELECT MODE</p>
         <h2 className="font-display text-lg tracking-arcade text-[color:var(--text-hi)] sm:text-2xl">
-          CHOOSE YOUR <span className="text-arcade-magenta text-glow-magenta">BATTLE</span>
+          CHOOSE YOUR <span className="text-glow-accent-2 text-[color:var(--accent-2)]">BATTLE</span>
         </h2>
       </motion.div>
 
@@ -104,16 +104,16 @@ export function BattleSection() {
             />
 
             <div className="mb-5 flex items-start justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-md border border-white/[0.07] bg-black/30">
+              <div className="flex h-12 w-12 items-center justify-center rounded-md border border-[color:var(--hud-inset-border)] bg-[color:var(--hud-inset)]">
                 <PiecePreview type={card.piece} cellSize={8} />
               </div>
               {card.live ? (
-                <span className="flex items-center gap-1.5 text-[8px] font-semibold tracking-hud text-arcade-green">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-arcade-green shadow-glow-green" aria-hidden />
+                <span className="flex items-center gap-1.5 text-[8px] font-semibold tracking-hud text-[color:var(--accent-4)]">
+                  <span className="shadow-glow-accent-4 h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--accent-4)]" aria-hidden />
                   LIVE
                 </span>
               ) : (
-                <span className="rounded-sm border border-arcade-amber/50 px-1.5 py-0.5 text-[8px] font-semibold tracking-hud text-arcade-amber">
+                <span className="rounded-sm border border-[color:var(--accent-3)] px-1.5 py-0.5 text-[8px] font-semibold tracking-hud text-[color:var(--accent-3)]">
                   SOON
                 </span>
               )}
@@ -132,7 +132,7 @@ export function BattleSection() {
               {card.detail}
             </p>
 
-            <div className="mt-6 flex items-center gap-2 border-t border-white/[0.06] pt-3.5 text-[10px] font-bold tracking-hud text-[color:var(--text-mid)] transition-colors group-hover:text-[color:var(--card-accent)]">
+            <div className="mt-6 flex items-center gap-2 border-t border-[color:var(--hud-inset-border)] pt-3.5 text-[10px] font-bold tracking-hud text-[color:var(--text-mid)] transition-colors group-hover:text-[color:var(--card-accent)]">
               {card.live ? "DROP IN" : "PREP RIG"}
               <span className="transition-transform duration-200 group-hover:translate-x-1">&gt;</span>
             </div>

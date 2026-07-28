@@ -26,7 +26,7 @@ function RadioDot({ on, accent }: { on: boolean; accent: string }) {
   return (
     <span
       className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-150"
-      style={{ borderColor: on ? accent : "rgba(94, 130, 195, 0.35)" }}
+      style={{ borderColor: on ? accent : "var(--text-low)" }}
       aria-hidden
     >
       <span
@@ -54,8 +54,8 @@ export function LookStep({ config, onPatch }: StepProps) {
             aria-pressed={on}
             className={`flex items-center gap-4 rounded-panel border p-3 text-left transition-[border-color,box-shadow,background-color] duration-150 ${
               on
-                ? "border-[color:var(--card-accent)] bg-white/[0.03] shadow-[0_0_20px_var(--card-glow)]"
-                : "border-[color:var(--panel-border)] hover:border-[color:var(--card-accent)]/60 hover:bg-white/[0.02]"
+                ? "border-[color:var(--card-accent)] bg-[color:var(--well)] shadow-[0_0_20px_var(--card-glow)]"
+                : "border-[color:var(--panel-border)] hover:border-[color:var(--card-accent)]/60 hover:bg-[color:var(--well)]"
             }`}
             style={{ "--card-accent": v.accent, "--card-glow": v.glow } as CSSProperties}
           >
@@ -109,8 +109,8 @@ export function SoundStep({ config, onPatch }: StepProps) {
             aria-pressed={on}
             className={`group cursor-pointer rounded-panel border p-3.5 text-left transition-[border-color,box-shadow,background-color] duration-150 ${
               on
-                ? "border-[color:var(--card-accent)] bg-white/[0.03] shadow-[0_0_20px_var(--card-glow)]"
-                : "border-[color:var(--panel-border)] hover:border-[color:var(--card-accent)]/60 hover:bg-white/[0.02]"
+                ? "border-[color:var(--card-accent)] bg-[color:var(--well)] shadow-[0_0_20px_var(--card-glow)]"
+                : "border-[color:var(--panel-border)] hover:border-[color:var(--card-accent)]/60 hover:bg-[color:var(--well)]"
             }`}
             style={
               {
@@ -136,7 +136,7 @@ export function SoundStep({ config, onPatch }: StepProps) {
             </p>
             <p className="mt-1.5 text-[10px] tracking-hud text-[color:var(--text-mid)]">{t.mood.toUpperCase()}</p>
 
-            <div className="mt-3.5 flex items-center justify-between border-t border-white/[0.06] pt-3">
+            <div className="mt-3.5 flex items-center justify-between border-t border-[color:var(--hud-inset-border)] pt-3">
               <div className="flex items-center gap-2" aria-hidden>
                 {[0, 1].map((i) => (
                   <span
@@ -144,11 +144,11 @@ export function SoundStep({ config, onPatch }: StepProps) {
                     className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
                       spinning ? "animate-reel-spin" : ""
                     }`}
-                    style={{ borderColor: on ? t.accent : "rgba(94, 130, 195, 0.4)" }}
+                    style={{ borderColor: on ? t.accent : "var(--text-low)" }}
                   >
                     <span
                       className="h-1 w-1 rounded-full"
-                      style={{ backgroundColor: on ? t.accent : "rgba(94, 130, 195, 0.5)" }}
+                      style={{ backgroundColor: on ? t.accent : "var(--text-low)" }}
                     />
                   </span>
                 ))}
@@ -182,7 +182,7 @@ export function SoundStep({ config, onPatch }: StepProps) {
                     playSfx("buttonClick");
                   }
                 }}
-                className="rounded-sm border border-white/[0.1] px-2 py-1 text-[8px] font-bold tracking-hud text-[color:var(--text-mid)] transition-colors hover:border-[color:var(--card-accent)] hover:text-[color:var(--card-accent)]"
+                className="rounded-sm border border-[color:var(--hud-inset-border)] px-2 py-1 text-[8px] font-bold tracking-hud text-[color:var(--text-mid)] transition-colors hover:border-[color:var(--card-accent)] hover:text-[color:var(--card-accent)]"
               >
                 {previewing === id ? "■ STOP" : "▶ PREVIEW"}
               </button>
@@ -217,15 +217,16 @@ export function ModeStep({ config, onPatch }: StepProps) {
                 !m.live
                   ? "cursor-not-allowed border-[color:var(--panel-border)] opacity-55"
                   : on
-                    ? "border-arcade-cyan/70 bg-arcade-cyan/[0.05] shadow-glow-cyan"
-                    : "border-[color:var(--panel-border)] hover:border-arcade-cyan/40 hover:bg-white/[0.02]"
+                    ? "border-[color:var(--accent-border)] bg-[color:var(--accent-soft)]"
+                    : "border-[color:var(--panel-border)] hover:border-[color:var(--accent-border)] hover:bg-[color:var(--well)]"
               }`}
+              style={on && m.live ? { boxShadow: "0 0 14px var(--accent-glow)" } : undefined}
             >
-              <RadioDot on={on} accent="#22d3ee" />
+              <RadioDot on={on} accent="var(--accent)" />
               <span className="min-w-0 flex-1">
                 <span
                   className={`font-display block text-[9px] tracking-arcade ${
-                    on ? "text-arcade-cyan" : "text-[color:var(--text-hi)]"
+                    on ? "text-[color:var(--accent)]" : "text-[color:var(--text-hi)]"
                   }`}
                 >
                   {MODE_LABELS[m.id]}
@@ -233,12 +234,16 @@ export function ModeStep({ config, onPatch }: StepProps) {
                 <span className="mt-1.5 block text-[11px] text-[color:var(--text-mid)]">{m.quote}</span>
               </span>
               {m.live ? (
-                <span className="flex items-center gap-1.5 text-[8px] font-semibold tracking-hud text-arcade-green">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-arcade-green" aria-hidden />
+                <span className="flex items-center gap-1.5 text-[8px] font-semibold tracking-hud text-[color:var(--accent)]">
+                  <span
+                    className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--accent)]"
+                    style={{ boxShadow: "0 0 6px var(--accent-glow)" }}
+                    aria-hidden
+                  />
                   LIVE
                 </span>
               ) : (
-                <span className="rounded-sm border border-arcade-amber/50 px-1.5 py-0.5 text-[8px] font-semibold tracking-hud text-arcade-amber">
+                <span className="rounded-sm border border-[color:var(--hud-inset-border)] px-1.5 py-0.5 text-[8px] font-semibold tracking-hud text-[color:var(--text-low)]">
                   SOON
                 </span>
               )}
@@ -262,13 +267,14 @@ export function ModeStep({ config, onPatch }: StepProps) {
                 aria-pressed={on}
                 className={`rounded-panel border p-3 text-left transition-[border-color,box-shadow,background-color] duration-150 ${
                   on
-                    ? "border-arcade-purple/70 bg-arcade-purple/[0.06] shadow-glow-purple"
-                    : "border-[color:var(--panel-border)] hover:border-arcade-purple/40 hover:bg-white/[0.02]"
+                    ? "border-[color:var(--accent-2)] bg-[color:var(--accent-soft)]"
+                    : "border-[color:var(--panel-border)] hover:border-[color:var(--accent-2)] hover:bg-[color:var(--well)]"
                 }`}
+                style={on ? { boxShadow: "0 0 14px var(--accent-2-glow)" } : undefined}
               >
                 <span
                   className={`font-display block text-[8px] tracking-arcade ${
-                    on ? "text-arcade-purple" : "text-[color:var(--text-hi)]"
+                    on ? "text-[color:var(--accent-2)]" : "text-[color:var(--text-hi)]"
                   }`}
                 >
                   {DIFFICULTY_LABELS[d].toUpperCase()}
@@ -276,9 +282,9 @@ export function ModeStep({ config, onPatch }: StepProps) {
                 <span className="mt-2 block text-[8px] tracking-hud text-[color:var(--text-low)]">
                   START LVL {String(mod.startLevel).padStart(2, "0")}
                 </span>
-                <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-white/[0.07]" aria-hidden>
+                <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-[color:var(--well)]" aria-hidden>
                   <span
-                    className="block h-full rounded-full bg-arcade-purple transition-all duration-300"
+                    className="block h-full rounded-full bg-[color:var(--accent-2)] transition-all duration-300"
                     style={{ width: `${speedPct}%`, opacity: on ? 1 : 0.45 }}
                   />
                 </span>

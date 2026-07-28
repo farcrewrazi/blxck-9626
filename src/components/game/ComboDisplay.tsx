@@ -23,14 +23,14 @@ export function ComboDisplay({ combo, maxCombo }: ComboDisplayProps) {
             transition={{ duration: 0.2, ease: "easeOut" }}
             className={`font-display text-lg leading-none ${
               hot
-                ? "text-glow-magenta animate-pulse-glow text-arcade-magenta"
-                : "text-arcade-magenta/90"
+                ? "text-glow-accent-2 animate-pulse-glow text-[color:var(--accent-2)]"
+                : "text-[color:var(--accent-2)]"
             }`}
           >
             ×{combo}
           </motion.span>
         ) : (
-          <span className="font-display text-lg leading-none text-arcade-line">—</span>
+          <span className="font-display text-lg leading-none text-[color:var(--text-low)]">—</span>
         )}
       </div>
       <p className="mt-1 text-center text-[9px] tracking-hud text-[color:var(--text-low)]">

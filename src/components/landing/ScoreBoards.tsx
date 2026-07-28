@@ -37,13 +37,13 @@ export function StatStrip() {
   }, []);
 
   return (
-    <div className="relative z-10 mx-auto mb-6 flex w-full max-w-3xl items-stretch justify-center divide-x divide-white/[0.08] rounded-panel border border-[color:var(--panel-border)] bg-black/40 backdrop-blur-sm">
+    <div className="relative z-10 mx-auto mb-6 flex w-full max-w-3xl items-stretch justify-center divide-x divide-[color:var(--hud-inset-border)] rounded-panel border border-[color:var(--panel-border)] bg-[color:var(--hud-inset)] backdrop-blur-sm">
       <div className="flex flex-1 flex-col items-center gap-1 px-3 py-3.5 sm:px-6">
         <span className="flex items-center gap-1.5 text-[8px] font-semibold tracking-hud text-[color:var(--text-low)]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-arcade-green shadow-glow-green" aria-hidden />
+          <span className="shadow-glow-accent-4 h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--accent-4)]" aria-hidden />
           PLAYERS ONLINE
         </span>
-        <span className="hud-value text-sm font-bold tabular-nums text-arcade-green sm:text-base">
+        <span className="hud-value text-sm font-bold tabular-nums text-[color:var(--accent-4)] sm:text-base">
           {online.toLocaleString("en-US")}
         </span>
       </div>
@@ -51,10 +51,10 @@ export function StatStrip() {
         <span className="text-[8px] font-semibold tracking-hud text-[color:var(--text-low)]">
           HIGH SCORE
         </span>
-        <span className="hud-value text-sm font-bold tabular-nums text-arcade-amber sm:text-base">
+        <span className="hud-value text-sm font-bold tabular-nums text-[color:var(--accent-3)] sm:text-base">
           {highScore.toLocaleString("en-US")}
           {best > 982400 && (
-            <span className="ml-1.5 align-middle text-[8px] tracking-hud text-arcade-cyan">YOU</span>
+            <span className="ml-1.5 align-middle text-[8px] tracking-hud text-[color:var(--accent)]">YOU</span>
           )}
         </span>
       </div>
@@ -80,7 +80,7 @@ export function TickerStrip() {
   const line = items.join("  ///  ");
 
   return (
-    <div className="marquee-fade relative z-10 overflow-hidden border-y border-white/[0.07] bg-black/50 py-2.5">
+    <div className="marquee-fade relative z-10 overflow-hidden border-y border-[color:var(--hud-inset-border)] bg-[color:var(--hud-inset)] py-2.5">
       <div className="animate-marquee flex w-max" style={{ "--marquee-duration": "46s" } as CSSProperties}>
         {[0, 1].map((n) => (
           <span
@@ -116,10 +116,10 @@ export function TopScores() {
         <div>
           <p className="panel-title mb-2">HALL OF FAME</p>
           <h2 className="font-display text-lg tracking-arcade text-[color:var(--text-hi)] sm:text-2xl">
-            GLOBAL <span className="text-arcade-amber">HIGH</span> SCORES
+            GLOBAL <span className="text-[color:var(--accent-3)]">HIGH</span> SCORES
           </h2>
         </div>
-        <span className="rounded-sm border border-arcade-amber/40 px-2 py-1 text-[8px] font-semibold tracking-hud text-arcade-amber">
+        <span className="rounded-sm border border-[color:var(--accent-3)] px-2 py-1 text-[8px] font-semibold tracking-hud text-[color:var(--accent-3)]">
           SEED BOARD // LIVE NET INCOMING
         </span>
       </motion.div>
@@ -136,27 +136,27 @@ export function TopScores() {
           return (
             <div
               key={row.name}
-              className={`flex items-center gap-3 border-b border-white/[0.05] px-4 py-3.5 transition-colors last:border-b-0 sm:gap-5 sm:px-6 ${
+              className={`flex items-center gap-3 border-b border-[color:var(--hud-inset-border)] px-4 py-3.5 transition-colors last:border-b-0 sm:gap-5 sm:px-6 ${
                 you
-                  ? "border-l-2 border-l-arcade-cyan bg-arcade-cyan/[0.06] shadow-glow-cyan"
-                  : "hover:bg-white/[0.025]"
+                  ? "shadow-glow-accent border-l-2 border-l-[color:var(--accent)] bg-[color:var(--accent-soft)]"
+                  : "hover:bg-[color:var(--well)]"
               }`}
             >
               <span
                 className={`font-display w-8 text-[10px] tabular-nums ${
-                  row.rank <= 3 ? "text-arcade-amber" : "text-[color:var(--text-low)]"
+                  row.rank <= 3 ? "text-[color:var(--accent-3)]" : "text-[color:var(--text-low)]"
                 }`}
               >
                 {String(row.rank).padStart(2, "0")}
               </span>
               <span
                 className={`flex-1 truncate text-sm font-semibold tracking-arcade ${
-                  you ? "text-arcade-cyan text-glow-cyan" : "text-[color:var(--text-hi)]"
+                  you ? "text-glow-accent text-[color:var(--accent)]" : "text-[color:var(--text-hi)]"
                 }`}
               >
                 {row.name}
                 {you && (
-                  <span className="ml-2 rounded-sm border border-arcade-cyan/50 px-1 py-0.5 align-middle text-[7px] tracking-hud text-arcade-cyan">
+                  <span className="ml-2 rounded-sm border border-[color:var(--accent-border)] px-1 py-0.5 align-middle text-[7px] tracking-hud text-[color:var(--accent)]">
                     PLAYER 1
                   </span>
                 )}
@@ -168,15 +168,15 @@ export function TopScores() {
           );
         })}
         {best === 0 && (
-          <div className="flex items-center gap-3 border-t border-white/[0.05] px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-3 border-t border-[color:var(--hud-inset-border)] px-4 py-3.5 sm:px-6">
             <span className="font-display w-8 text-[10px] text-[color:var(--text-low)]">--</span>
             <span className="flex-1 text-sm font-semibold tracking-arcade text-[color:var(--text-low)]">
               YOU
-              <span className="animate-blink ml-1 text-arcade-cyan">_</span>
+              <span className="animate-blink ml-1 text-[color:var(--accent)]">_</span>
             </span>
             <Link
               href="/game/solo-now"
-              className="text-[10px] font-bold tracking-hud text-arcade-green transition-colors hover:text-arcade-cyan"
+              className="text-[10px] font-bold tracking-hud text-[color:var(--accent-4)] transition-colors hover:text-[color:var(--accent)]"
             >
               PLAY TO ENTER &gt;
             </Link>
@@ -193,7 +193,7 @@ export function TopScores() {
       >
         <Link
           href="/leaderboard"
-          className="group flex items-center gap-2 text-[11px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:text-arcade-cyan"
+          className="group flex items-center gap-2 text-[11px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:text-[color:var(--accent)]"
         >
           FULL LEADERBOARD
           <span className="transition-transform duration-200 group-hover:translate-x-1">&gt;</span>

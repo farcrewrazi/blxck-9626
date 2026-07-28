@@ -45,7 +45,7 @@ export function Panel({
         <header className="flex items-center justify-between gap-2 px-3 pb-1 pt-2.5">
           <span className="panel-title">{title}</span>
           {accent !== "none" && (
-            <span className={`h-1 w-1 rounded-full ${ACCENT_DOT[accent]}`} aria-hidden />
+            <span className={`panel-dot h-1 w-1 rounded-full ${ACCENT_DOT[accent]}`} aria-hidden />
           )}
         </header>
       )}

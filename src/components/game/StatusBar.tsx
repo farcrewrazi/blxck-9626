@@ -13,7 +13,7 @@ type StatusBarProps = {
 };
 
 function Dot() {
-  return <span className="text-arcade-line" aria-hidden>•</span>;
+  return <span className="text-[color:var(--text-low)]" aria-hidden>•</span>;
 }
 
 function Equalizer() {
@@ -22,7 +22,7 @@ function Equalizer() {
       {[0, 1, 2, 3].map((i) => (
         <span
           key={i}
-          className="animate-eq w-[2px] origin-bottom rounded-sm bg-arcade-magenta/80"
+          className="animate-eq w-[2px] origin-bottom rounded-sm bg-[color:var(--accent-2)]"
           style={{ height: "100%", animationDelay: `${i * 0.17}s` }}
         />
       ))}
@@ -32,9 +32,9 @@ function Equalizer() {
 
 export function StatusBar({ config }: StatusBarProps) {
   return (
-    <footer className="flex items-center justify-between gap-4 rounded-md border border-white/[0.05] bg-black/30 px-3.5 py-2.5 text-[10px] tracking-hud text-[color:var(--text-low)]">
+    <footer className="chrome-bar flex items-center justify-between gap-4 rounded-md border border-[color:var(--hud-inset-border)] bg-[color:var(--hud-inset)] px-3.5 py-2.5 text-[10px] tracking-hud text-[color:var(--text-low)]">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="shrink-0 text-arcade-cyan/80">
+        <span className="shrink-0 text-[color:var(--accent)]">
           {THEME_LABELS[config.theme].toUpperCase()}
         </span>
         <Dot />
@@ -49,11 +49,11 @@ export function StatusBar({ config }: StatusBarProps) {
 
       <div className="flex shrink-0 items-center gap-3">
         <Equalizer />
-        <span className="text-arcade-magenta/70">
+        <span className="text-[color:var(--accent-2)]">
           {SOUNDTRACK_LABELS[config.soundtrack].toUpperCase()}
         </span>
         <Dot />
-        <span className="font-display animate-blink text-[8px] text-arcade-amber/80">
+        <span className="font-display animate-blink text-[8px] text-[color:var(--accent)]">
           CREDIT 1
         </span>
       </div>

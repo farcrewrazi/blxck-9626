@@ -22,7 +22,7 @@ export function NextPanel({ pieces }: NextPanelProps) {
             key={`${i}-${piece.type}`}
             className={`flex items-center justify-center ${
               i === 0
-                ? "min-h-[60px] rounded-md border border-white/[0.04] bg-white/[0.025] px-6 py-1.5"
+                ? "min-h-[60px] rounded-md border border-[color:var(--hud-inset-border)] bg-[color:var(--well)] px-6 py-1.5"
                 : "min-h-[30px]"
             }`}
             style={{ opacity: QUEUE_OPACITY[i] ?? 0.35 }}

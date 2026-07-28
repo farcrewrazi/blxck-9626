@@ -3,6 +3,9 @@
 import type { PieceType } from "@/game/types";
 import { getShape } from "@/game/pieces";
 import { usePiecePalette } from "@/lib/piecePalette";
+import { useTheme } from "@/lib/theme/ThemeProvider";
+import { THEME_VISUALS } from "@/lib/visuals";
+import { cellShadow } from "@/lib/theme/cellStyle";
 
 type PiecePreviewProps = {
   type: PieceType | null;
@@ -23,6 +26,8 @@ function trimShape(shape: number[][]): number[][] {
 
 export function PiecePreview({ type, cellSize = 12, dimmed = false }: PiecePreviewProps) {
   const palette = usePiecePalette();
+  const { theme } = useTheme();
+  const fx = THEME_VISUALS[theme].fx;
 
   if (!type) return null;
 
@@ -42,14 +47,14 @@ export function PiecePreview({ type, cellSize = 12, dimmed = false }: PiecePrevi
       {shape.flat().map((cell, i) => (
         <span
           key={i}
-          className="rounded-cell"
+          className="board-cell-locked rounded-cell"
           style={
             cell
               ? {
                   width: cellSize,
                   height: cellSize,
                   backgroundColor: color,
-                  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), inset 1px 0 0 rgba(255,255,255,0.12), inset -1px 0 0 rgba(0,0,0,0.26), inset 0 -2px 0 rgba(0,0,0,0.44), 0 0 5px ${color}33`,
+                  boxShadow: cellShadow(fx, color, 1),
                 }
               : { width: cellSize, height: cellSize }
           }

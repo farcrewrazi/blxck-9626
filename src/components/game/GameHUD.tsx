@@ -17,6 +17,7 @@ import { PiecePreview } from "@/components/game/PiecePreview";
 import { padScore } from "@/lib/labels";
 import { getSettings } from "@/lib/audio/settings";
 import { setMusicMuted } from "@/lib/audio/music";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 
 type GameHUDProps = {
   state: GameState;
@@ -62,52 +63,61 @@ export function GameHUD({
   const paused = state.status === "paused";
   const audioSettings = getSettings();
   const musicOn = !audioSettings.musicMuted && !audioSettings.muted;
+  const { theme } = useTheme();
+  const ambientFx = theme !== "gameboy" && theme !== "win95";
+  const scanlines = theme === "arcade-96" || theme === "midnight-rave";
 
   return (
     <main className="bg-arcade-stage relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-2 py-3 sm:px-4">
       <div className="bg-arcade-grid animate-grid-drift pointer-events-none absolute inset-0" aria-hidden />
-      <div
-        className="animate-bg-drift pointer-events-none absolute -inset-[10%]"
-        style={{
-          background:
-            "radial-gradient(46% 38% at 32% 24%, rgba(34, 211, 238, 0.05), transparent 70%), radial-gradient(40% 34% at 74% 78%, rgba(168, 85, 247, 0.045), transparent 70%)",
-        }}
-        aria-hidden
-      />
-      {PARTICLES.map((p, i) => (
-        <span
-          key={i}
-          className="animate-particle-rise pointer-events-none absolute rounded-full"
+      {ambientFx && (
+        <div
+          className="animate-bg-drift pointer-events-none absolute -inset-[10%]"
           style={{
-            left: `${p.left}%`,
-            top: `${p.top}%`,
-            width: p.size,
-            height: p.size,
-            backgroundColor: p.color,
-            animationDelay: `${p.delay}s`,
-            animationDuration: `${p.duration}s`,
+            background:
+              "radial-gradient(46% 38% at 32% 24%, var(--bg-glow-cyan), transparent 70%), radial-gradient(40% 34% at 74% 78%, var(--bg-glow-purple), transparent 70%)",
           }}
           aria-hidden
         />
-      ))}
-      <div className="crt-scanlines animate-scanline-shimmer pointer-events-none fixed inset-0 z-40" aria-hidden />
-      <div className="crt-vignette pointer-events-none fixed inset-0 z-40" aria-hidden />
+      )}
+      {ambientFx &&
+        PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className="animate-particle-rise pointer-events-none absolute rounded-full"
+            style={{
+              left: `${p.left}%`,
+              top: `${p.top}%`,
+              width: p.size,
+              height: p.size,
+              backgroundColor: p.color,
+              animationDelay: `${p.delay}s`,
+              animationDuration: `${p.duration}s`,
+            }}
+            aria-hidden
+          />
+        ))}
+      {scanlines && (
+        <div className="crt-scanlines animate-scanline-shimmer pointer-events-none fixed inset-0 z-40" aria-hidden />
+      )}
+      {ambientFx && <div className="crt-vignette pointer-events-none fixed inset-0 z-40" aria-hidden />}
 
-      <div className="relative z-10 flex w-full max-w-4xl flex-col gap-2 rounded-xl border border-white/[0.05] bg-white/[0.015] p-2 sm:gap-2.5 sm:p-3">
-        <header className="flex items-center justify-between gap-3 rounded-md border border-white/[0.05] bg-black/30 px-3 py-2">
+      <div className="relative z-10 flex w-full max-w-4xl flex-col gap-2 rounded-xl border border-[color:var(--panel-border)] bg-[color:var(--panel-bg)] p-2 sm:gap-2.5 sm:p-3">
+        <header className="chrome-bar flex items-center justify-between gap-3 rounded-md border border-[color:var(--hud-inset-border)] bg-[color:var(--hud-inset)] px-3 py-2">
           <div className="flex items-center gap-2">
             <span
-              className="animate-pulse-glow h-1.5 w-1.5 rounded-full bg-arcade-green shadow-glow-green"
+              className="animate-pulse-glow h-1.5 w-1.5 rounded-full bg-[color:var(--accent)]"
+              style={{ boxShadow: "0 0 8px var(--accent-glow)" }}
               aria-hidden
             />
-            <span className="font-display text-[8px] tracking-arcade text-arcade-magenta/80">
+            <span className="font-display text-[8px] tracking-arcade text-[color:var(--accent-2)]">
               <span className="hidden sm:inline">PLAYER 1</span>
               <span className="sm:hidden">P1</span>
             </span>
           </div>
           <div className="flex flex-col items-center gap-1">
             <span className="panel-title">High Score</span>
-            <span className="font-display text-[11px] leading-none text-arcade-amber text-glow-soft tabular-nums">
+            <span className="font-display text-glow-accent text-[11px] leading-none text-[color:var(--accent)] tabular-nums">
               {padScore(highScore)}
             </span>
           </div>
@@ -117,8 +127,8 @@ export function GameHUD({
               onClick={() => setMusicMuted(!audioSettings.musicMuted)}
               aria-label={musicOn ? "Turn music off" : "Turn music on"}
               aria-pressed={musicOn}
-              className={`font-display rounded-md border border-arcade-line px-2.5 py-1.5 text-[9px] transition-colors duration-150 hover:border-arcade-cyan/60 hover:text-arcade-cyan hover:shadow-glow-cyan ${
-                musicOn ? "text-arcade-cyan" : "text-[color:var(--text-low)] line-through"
+              className={`font-display rounded-md border border-[color:var(--hud-inset-border)] px-2.5 py-1.5 text-[9px] transition-colors duration-150 hover:border-[color:var(--accent-border)] hover:text-[color:var(--accent)] ${
+                musicOn ? "text-[color:var(--accent)]" : "text-[color:var(--text-low)] line-through"
               }`}
             >
               ♪
@@ -127,7 +137,7 @@ export function GameHUD({
               type="button"
               onClick={onPause}
               aria-label={paused ? "Resume game" : "Pause game"}
-              className="font-display rounded-md border border-arcade-line px-2.5 py-1.5 text-[9px] text-[color:var(--text-mid)] transition-colors duration-150 hover:border-arcade-cyan/60 hover:text-arcade-cyan hover:shadow-glow-cyan"
+              className="font-display rounded-md border border-[color:var(--hud-inset-border)] px-2.5 py-1.5 text-[9px] text-[color:var(--text-mid)] transition-colors duration-150 hover:border-[color:var(--accent-border)] hover:text-[color:var(--accent)]"
             >
               {paused ? "▶" : "II"}
             </button>
@@ -160,7 +170,8 @@ export function GameHUD({
 
           <div className="relative flex items-center justify-center">
             <div
-              className="animate-soft-breathe pointer-events-none absolute -inset-8 rounded-full bg-arcade-cyan/[0.06] blur-3xl"
+              className="animate-soft-breathe pointer-events-none absolute -inset-8 rounded-full blur-3xl"
+              style={{ backgroundColor: "var(--board-halo)" }}
               aria-hidden
             />
             <GameBoard
@@ -193,7 +204,7 @@ export function GameHUD({
           </Panel>
           <Panel className="px-3 py-2" bodyClassName="p-0 flex flex-col items-center">
             <span className="text-[8px] tracking-hud text-[color:var(--text-low)]">LVL</span>
-            <span className="font-display text-[11px] leading-tight text-arcade-green">
+            <span className="font-display text-[11px] leading-tight text-[color:var(--accent)]">
               {String(state.level).padStart(2, "0")}
             </span>
           </Panel>

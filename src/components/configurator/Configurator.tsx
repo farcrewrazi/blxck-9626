@@ -26,7 +26,7 @@ const STEP_COPY: Record<(typeof STEPS)[number]["id"], { title: string; sub: stri
 export function Configurator() {
   const router = useRouter();
   const params = useSearchParams();
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [config, setConfig] = useState<GameConfig | null>(null);
   const [step, setStep] = useState(() => {
     const requested = params.get("step");
@@ -75,7 +75,7 @@ export function Configurator() {
   if (!config) {
     return (
       <main className="bg-arcade-stage flex min-h-dvh items-center justify-center">
-        <p className="font-display animate-blink text-[10px] tracking-arcade text-arcade-cyan">
+        <p className="font-display text-glow-accent animate-blink text-[10px] tracking-arcade text-[color:var(--accent)]">
           LOADING RIG<span className="text-[color:var(--text-low)]">_</span>
         </p>
       </main>
@@ -90,22 +90,28 @@ export function Configurator() {
   return (
     <main className="bg-arcade-stage relative min-h-dvh overflow-x-clip">
       <div className="bg-arcade-grid animate-grid-drift pointer-events-none fixed inset-0" aria-hidden />
-      <div className="crt-scanlines pointer-events-none fixed inset-0 z-40 opacity-30" aria-hidden />
+      {(theme === "arcade-96" || theme === "midnight-rave") && (
+        <div className="crt-scanlines pointer-events-none fixed inset-0 z-40 opacity-30" aria-hidden />
+      )}
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
         <header className="flex items-center justify-between gap-4 py-6">
           <Link
             href="/"
-            className="group flex items-center gap-2 text-[10px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:text-arcade-cyan"
+            className="group flex items-center gap-2 text-[10px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:text-[color:var(--accent)]"
           >
             <span className="transition-transform duration-200 group-hover:-translate-x-1">&lt;</span>
             ARCADE
           </Link>
           <h1 className="font-display text-xs tracking-arcade text-[color:var(--text-hi)] sm:text-sm">
-            YOUR <span className="text-arcade-cyan text-glow-cyan">GAME</span>
+            YOUR <span className="text-glow-accent text-[color:var(--accent)]">GAME</span>
           </h1>
-          <span className="flex items-center gap-1.5 text-[8px] font-semibold tracking-hud text-arcade-green">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-arcade-green shadow-glow-green" aria-hidden />
+          <span className="flex items-center gap-1.5 text-[8px] font-semibold tracking-hud text-[color:var(--accent)]">
+            <span
+              className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--accent)]"
+              style={{ boxShadow: "0 0 8px var(--accent-glow)" }}
+              aria-hidden
+            />
             AUTO-SAVE
           </span>
         </header>
@@ -120,10 +126,10 @@ export function Configurator() {
                 aria-current={i === step ? "step" : undefined}
                 className={`flex flex-1 items-center justify-center gap-2 rounded-md border px-2 py-2.5 transition-[border-color,background-color,color] duration-150 sm:px-3 ${
                   i === step
-                    ? "border-arcade-cyan/60 bg-arcade-cyan/[0.07] text-arcade-cyan shadow-glow-cyan"
+                    ? "border-[color:var(--accent-border)] bg-[color:var(--accent-soft)] text-[color:var(--accent)]"
                     : i < step
-                      ? "border-white/[0.09] bg-white/[0.02] text-[color:var(--text-mid)] hover:border-arcade-cyan/40"
-                      : "border-[color:var(--panel-border)] text-[color:var(--text-low)] hover:border-arcade-cyan/30 hover:text-[color:var(--text-mid)]"
+                      ? "border-[color:var(--hud-inset-border)] bg-[color:var(--well)] text-[color:var(--text-mid)] hover:border-[color:var(--accent-border)]"
+                      : "border-[color:var(--panel-border)] text-[color:var(--text-low)] hover:border-[color:var(--accent-border)] hover:text-[color:var(--text-mid)]"
                 }`}
               >
                 <span className="font-display text-[8px]">{s.num}</span>
@@ -131,9 +137,10 @@ export function Configurator() {
               </button>
             ))}
           </div>
-          <div className="mt-2 h-0.5 w-full overflow-hidden rounded-full bg-white/[0.06]" aria-hidden>
+          <div className="mt-2 h-0.5 w-full overflow-hidden rounded-full bg-[color:var(--well)]" aria-hidden>
             <motion.div
-              className="h-full bg-arcade-cyan shadow-glow-cyan"
+              className="h-full bg-[color:var(--accent)]"
+              style={{ boxShadow: "0 0 8px var(--accent-glow)" }}
               animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
               transition={{ duration: 0.25, ease: "easeOut" }}
             />
@@ -171,9 +178,9 @@ export function Configurator() {
                 {active.id === "stage" && <StageStep config={config} onPatch={patch} />}
 
                 {last && (
-                  <div className="mt-6 rounded-panel border border-[color:var(--panel-border)] bg-black/30 p-4">
+                  <div className="mt-6 rounded-panel border border-[color:var(--panel-border)] bg-[color:var(--hud-inset)] p-4">
                     <p className="panel-title mb-2">FINAL RIG</p>
-                    <p className="text-[11px] font-semibold tracking-arcade text-arcade-cyan">{summary.toUpperCase()}</p>
+                    <p className="text-[11px] font-semibold tracking-arcade text-[color:var(--accent)]">{summary.toUpperCase()}</p>
                     <p className="mt-2 text-[10px] tracking-hud text-[color:var(--text-low)]">
                       GUEST SESSION · SCORES SAVE LOCALLY · NO ACCOUNT NEEDED
                     </p>
@@ -186,7 +193,7 @@ export function Configurator() {
               {step === 0 ? (
                 <Link
                   href="/"
-                  className="font-display rounded-md border border-arcade-line bg-white/[0.03] px-5 py-3 text-[9px] tracking-arcade text-[color:var(--text-mid)] transition-colors hover:border-arcade-cyan/50 hover:text-[color:var(--text-hi)]"
+                  className="arcade-btn font-display rounded-md border border-[color:var(--panel-border)] bg-[color:var(--well)] px-5 py-3 text-[9px] tracking-arcade text-[color:var(--text-mid)] transition-colors hover:border-[color:var(--accent-border)] hover:text-[color:var(--text-hi)]"
                 >
                   &lt; EXIT
                 </Link>
@@ -194,7 +201,7 @@ export function Configurator() {
                 <button
                   type="button"
                   onClick={() => goTo(step - 1)}
-                  className="font-display rounded-md border border-arcade-line bg-white/[0.03] px-5 py-3 text-[9px] tracking-arcade text-[color:var(--text-mid)] transition-colors hover:border-arcade-cyan/50 hover:text-[color:var(--text-hi)]"
+                  className="arcade-btn font-display rounded-md border border-[color:var(--panel-border)] bg-[color:var(--well)] px-5 py-3 text-[9px] tracking-arcade text-[color:var(--text-mid)] transition-colors hover:border-[color:var(--accent-border)] hover:text-[color:var(--text-hi)]"
                 >
                   &lt; BACK
                 </button>
@@ -207,7 +214,8 @@ export function Configurator() {
                   whileHover={{ scale: 1.03, y: -1 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ duration: 0.13 }}
-                  className="font-display rounded-md border-2 border-arcade-green bg-arcade-green/15 px-8 py-3 text-[10px] tracking-arcade text-arcade-green shadow-glow-green transition-colors duration-150 hover:bg-arcade-green hover:text-arcade-dark"
+                  className="arcade-btn arcade-btn-primary font-display rounded-md border-2 border-[color:var(--accent-border)] bg-[color:var(--accent-soft)] px-8 py-3 text-[10px] tracking-arcade text-[color:var(--accent)] transition-colors duration-150 hover:bg-[color:var(--accent)] hover:text-[color:var(--on-accent)]"
+                  style={{ boxShadow: "0 0 14px var(--accent-glow)" }}
                 >
                   [ DROP IN &gt; ]
                 </motion.button>
@@ -215,7 +223,7 @@ export function Configurator() {
                 <button
                   type="button"
                   onClick={() => goTo(step + 1)}
-                  className="font-display rounded-md border border-arcade-cyan/60 bg-arcade-cyan/10 px-7 py-3 text-[10px] tracking-arcade text-arcade-cyan transition-colors duration-150 hover:bg-arcade-cyan hover:text-arcade-dark hover:shadow-glow-cyan-strong"
+                  className="arcade-btn arcade-btn-primary font-display rounded-md border border-[color:var(--accent-border)] bg-[color:var(--accent-soft)] px-7 py-3 text-[10px] tracking-arcade text-[color:var(--accent)] transition-colors duration-150 hover:bg-[color:var(--accent)] hover:text-[color:var(--on-accent)]"
                 >
                   CONTINUE &gt;
                 </button>

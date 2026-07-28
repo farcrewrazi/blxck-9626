@@ -28,7 +28,7 @@ export function HoldPanel({ heldPiece, canHold }: HoldPanelProps) {
             {[0, 1, 2, 3].map((i) => (
               <span
                 key={i}
-                className="h-3.5 w-3.5 rounded-[3px] border border-dashed border-arcade-line"
+                className="h-3.5 w-3.5 rounded-[3px] border border-dashed border-[color:var(--hud-inset-border)]"
               />
             ))}
           </div>

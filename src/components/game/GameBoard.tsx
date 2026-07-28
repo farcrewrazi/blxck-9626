@@ -6,6 +6,9 @@ import { BOARD_WIDTH, BOARD_HEIGHT } from "@/game/types";
 import { getCells } from "@/game/pieces";
 import { getGhostPosition } from "@/game/collision";
 import { useCellColorMapper, usePiecePalette } from "@/lib/piecePalette";
+import { useTheme } from "@/lib/theme/ThemeProvider";
+import { THEME_VISUALS } from "@/lib/visuals";
+import { activeCellShadow, cellShadow, fxOverlaySpec, ghostCellStyle } from "@/lib/theme/cellStyle";
 
 type GameBoardProps = {
   board: Cell[][];
@@ -81,10 +84,14 @@ export function GameBoard({
 }: GameBoardProps) {
   const palette = usePiecePalette();
   const mapCellColor = useCellColorMapper();
+  const { theme } = useTheme();
+  const fx = THEME_VISUALS[theme].fx;
+  const overlay = fxOverlaySpec(fx);
 
   const activeCells = toKeys(activePiece);
   const ghostCells = toKeys(ghostPiece);
   const activeColor = palette[activePiece.type];
+  const ghostStyle = ghostCellStyle(fx, activeColor);
   const danger = stackIsDangerous(board);
 
   const prevBoardRef = useRef(board);
@@ -170,10 +177,13 @@ export function GameBoard({
 
   return (
     <div
-      className={`relative rounded-lg bg-[#060b16] p-px shadow-board ${
-        danger ? "outline outline-1 outline-arcade-red/40" : ""
-      } ${className}`}
-      style={{ aspectRatio: `${BOARD_WIDTH} / ${BOARD_HEIGHT}` }}
+      className={`relative bg-[color:var(--board-bg)] p-px ${className}`}
+      style={{
+        aspectRatio: `${BOARD_WIDTH} / ${BOARD_HEIGHT}`,
+        borderRadius: "var(--radius-board)",
+        boxShadow: "var(--board-shadow)",
+        outline: danger ? "1px solid var(--danger-border)" : undefined,
+      }}
       role="img"
       aria-label="Game board"
     >
@@ -187,14 +197,15 @@ export function GameBoard({
         className={`h-full w-full ${shakeKey > 0 ? "animate-lock-shake" : ""}`}
       >
         <div
-          className={`grid h-full w-full overflow-hidden rounded-[7px] transition-[opacity,filter] duration-500 ${
+          className={`grid h-full w-full overflow-hidden transition-[opacity,filter] duration-500 ${
             over ? "opacity-55 saturate-[0.55]" : ""
           }`}
           style={{
             gridTemplateColumns: `repeat(${BOARD_WIDTH}, 1fr)`,
             gridTemplateRows: `repeat(${BOARD_HEIGHT}, 1fr)`,
             gap: "1px",
-            backgroundColor: "rgba(94, 130, 195, 0.045)",
+            backgroundColor: "var(--grid-line)",
+            borderRadius: "calc(var(--radius-board) - 1px)",
           }}
         >
           {board.map((row, y) =>
@@ -210,7 +221,7 @@ export function GameBoard({
                     className="board-cell-locked rounded-cell"
                     style={{
                       backgroundColor: activeColor,
-                      boxShadow: `inset 0 1px 0 rgba(255,255,255,0.45), inset 1px 0 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(0,0,0,0.26), inset 0 -2px 0 rgba(0,0,0,0.44), 0 0 10px ${activeColor}66`,
+                      boxShadow: activeCellShadow(fx, activeColor),
                     }}
                   />
                 );
@@ -221,8 +232,8 @@ export function GameBoard({
                     key={key}
                     className="rounded-cell"
                     style={{
-                      backgroundColor: `${activeColor}0d`,
-                      boxShadow: `inset 0 0 0 1px ${activeColor}59`,
+                      backgroundColor: ghostStyle.backgroundColor,
+                      boxShadow: ghostStyle.boxShadow,
                     }}
                   />
                 );
@@ -235,30 +246,30 @@ export function GameBoard({
                     className="board-cell-locked rounded-cell"
                     style={{
                       backgroundColor: color,
-                      boxShadow: `inset 0 1px 0 rgba(255,255,255,0.38), inset 1px 0 0 rgba(255,255,255,0.12), inset -1px 0 0 rgba(0,0,0,0.26), inset 0 -2px 0 rgba(0,0,0,0.44), 0 0 6px ${color}38`,
+                      boxShadow: cellShadow(fx, color),
                     }}
                   />
                 );
               }
-              return <div key={key} className="rounded-cell bg-[#060b16]" />;
+              return <div key={key} className="rounded-cell bg-[color:var(--board-bg)]" />;
             })
           )}
         </div>
 
-        <div className="crt-scanlines pointer-events-none absolute inset-0 rounded-lg opacity-60" aria-hidden />
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 rounded-t-lg bg-gradient-to-b from-white/[0.045] to-transparent"
-          style={{ height: "18%" }}
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-0 rounded-lg"
-          style={{
-            boxShadow:
-              "inset 0 0 26px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(34, 211, 238, 0.06)",
-          }}
-          aria-hidden
-        />
+        {overlay && (
+          <div
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{ ...overlay, borderRadius: "var(--radius-board)" }}
+            aria-hidden
+          />
+        )}
+        {(fx === "scanlines" || fx === "sheen") && (
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-white/[0.045] to-transparent"
+            style={{ height: "18%", borderRadius: "var(--radius-board) var(--radius-board) 0 0" }}
+            aria-hidden
+          />
+        )}
       </div>
 
       {impact && (
@@ -293,8 +304,8 @@ export function GameBoard({
 
       {danger && (
         <div
-          className="animate-danger-pulse pointer-events-none absolute inset-0 rounded-lg"
-          style={{ boxShadow: "inset 0 0 34px rgba(248, 113, 113, 0.35)" }}
+          className="animate-danger-pulse pointer-events-none absolute inset-0"
+          style={{ boxShadow: "inset 0 0 34px var(--danger-glow)", borderRadius: "var(--radius-board)" }}
           aria-hidden
         />
       )}
@@ -302,8 +313,11 @@ export function GameBoard({
       {levelBanner && (
         <div
           key={`pulse-${levelBanner.id}`}
-          className="animate-board-pulse pointer-events-none absolute inset-0 rounded-lg"
-          style={{ boxShadow: "inset 0 0 46px rgba(34, 211, 238, 0.4), 0 0 34px rgba(34, 211, 238, 0.18)" }}
+          className="animate-board-pulse pointer-events-none absolute inset-0"
+          style={{
+            boxShadow: "inset 0 0 46px var(--accent-glow), 0 0 34px var(--accent-glow)",
+            borderRadius: "var(--radius-board)",
+          }}
           aria-hidden
         />
       )}
@@ -318,18 +332,18 @@ export function GameBoard({
                 top: `${(y / BOARD_HEIGHT) * 100}%`,
                 height: `${100 / BOARD_HEIGHT}%`,
                 background: flash.tetris
-                  ? "linear-gradient(90deg, transparent, rgba(255,79,216,0.5) 22%, rgba(255,236,250,0.68) 50%, rgba(255,79,216,0.5) 78%, transparent)"
-                  : "linear-gradient(90deg, transparent, rgba(34,211,238,0.45) 22%, rgba(224,242,254,0.65) 50%, rgba(34,211,238,0.45) 78%, transparent)",
+                  ? "linear-gradient(90deg, transparent, var(--flash-tetris-edge) 22%, var(--flash-tetris-core) 50%, var(--flash-tetris-edge) 78%, transparent)"
+                  : "linear-gradient(90deg, transparent, var(--flash-clear-edge) 22%, var(--flash-clear-core) 50%, var(--flash-clear-edge) 78%, transparent)",
                 boxShadow: flash.tetris
-                  ? "0 0 12px rgba(255,79,216,0.35)"
-                  : "0 0 10px rgba(34,211,238,0.3)",
+                  ? "0 0 12px var(--flash-tetris-edge)"
+                  : "0 0 10px var(--flash-clear-edge)",
               }}
             />
           ))}
           {flash.tetris && (
             <div
-              className="animate-row-flash absolute inset-0 rounded-lg"
-              style={{ background: "rgba(255,79,216,0.08)" }}
+              className="animate-row-flash absolute inset-0"
+              style={{ background: "var(--flash-tetris-wash)", borderRadius: "var(--radius-board)" }}
             />
           )}
         </div>
@@ -343,21 +357,15 @@ export function GameBoard({
         >
           <span
             className={`animate-callout-rise font-display text-[11px] tracking-arcade ${
-              callout.tetris ? "text-arcade-magenta" : "text-arcade-cyan"
+              callout.tetris
+                ? "text-glow-accent-2 text-[color:var(--accent-2)]"
+                : "text-glow-accent text-[color:var(--accent)]"
             }`}
-            style={{
-              textShadow: callout.tetris
-                ? "0 0 12px rgba(255,79,216,0.45)"
-                : "0 0 12px rgba(34,211,238,0.45)",
-            }}
           >
             {callout.label}
           </span>
           {callout.combo >= 1 && (
-            <span
-              className="animate-callout-rise font-display text-[9px] text-arcade-magenta"
-              style={{ textShadow: "0 0 10px rgba(255,79,216,0.4)" }}
-            >
+            <span className="animate-callout-rise font-display text-glow-accent-2 text-[9px] text-[color:var(--accent-2)]">
               COMBO ×{callout.combo}
             </span>
           )}
@@ -370,11 +378,11 @@ export function GameBoard({
           className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3"
           aria-live="polite"
         >
-          <span className="animate-level-banner font-display text-base tracking-arcade text-arcade-green text-glow-soft">
+          <span className="animate-level-banner font-display text-glow-accent text-base tracking-arcade text-[color:var(--accent)]">
             LEVEL UP
           </span>
           <span
-            className="animate-level-banner font-display text-2xl text-arcade-green text-glow-green"
+            className="animate-level-banner font-display text-glow-accent text-2xl text-[color:var(--accent)]"
             style={{ animationDelay: "0.08s" }}
           >
             {String(levelBanner.level).padStart(2, "0")}

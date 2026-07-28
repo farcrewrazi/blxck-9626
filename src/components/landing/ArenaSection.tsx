@@ -33,11 +33,11 @@ export function ArenaSection() {
         <div>
           <p className="panel-title mb-2">SELECT THEME</p>
           <h2 className="font-display text-lg tracking-arcade text-[color:var(--text-hi)] sm:text-2xl">
-            CHOOSE YOUR <span className="text-arcade-cyan text-glow-cyan">ARENA</span>
+            CHOOSE YOUR <span className="text-glow-accent text-[color:var(--accent)]">ARENA</span>
           </h2>
         </div>
         <div className="flex items-center gap-3">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-arcade-green shadow-glow-green" aria-hidden />
+          <span className="shadow-glow-accent-4 h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--accent-4)]" aria-hidden />
           <span className="text-[10px] tracking-hud text-[color:var(--text-low)]">05 RIGS ONLINE</span>
         </div>
       </motion.div>
@@ -81,7 +81,7 @@ export function ArenaSection() {
                   {v.era}
                 </span>
                 {signature && (
-                  <span className="font-display text-[7px] tracking-arcade text-arcade-amber">
+                  <span className="font-display text-[7px] tracking-arcade text-[color:var(--accent-3)]">
                     SIGNATURE
                   </span>
                 )}
@@ -135,7 +135,7 @@ export function ArenaSection() {
       >
         <Link
           href="/play"
-          className="group flex items-center gap-2 text-[11px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:text-arcade-cyan"
+          className="group flex items-center gap-2 text-[11px] font-semibold tracking-hud text-[color:var(--text-mid)] transition-colors hover:text-[color:var(--accent)]"
         >
           TUNE THE FULL RIG
           <span className="transition-transform duration-200 group-hover:translate-x-1">&gt;</span>

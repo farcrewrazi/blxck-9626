@@ -20,7 +20,7 @@ export function HeroCta() {
         whileHover={{ scale: 1.04, y: -2 }}
         whileTap={{ scale: 0.97 }}
         transition={{ duration: 0.14 }}
-        className="font-display relative w-64 rounded-md border-2 border-arcade-green bg-arcade-green/15 px-8 py-4 text-xs tracking-arcade text-arcade-green shadow-glow-green transition-colors duration-150 hover:bg-arcade-green hover:text-arcade-dark sm:w-auto sm:px-10"
+        className="arcade-btn arcade-btn-primary font-display shadow-glow-accent-4 relative w-64 rounded-md border-2 border-[color:var(--accent-4)] bg-[color:var(--accent-soft)] px-8 py-4 text-xs tracking-arcade text-[color:var(--accent-4)] transition-colors duration-150 hover:bg-[color:var(--accent-4)] hover:text-[color:var(--on-accent)] sm:w-auto sm:px-10"
       >
         [ PLAY NOW ]
       </motion.button>
@@ -28,7 +28,7 @@ export function HeroCta() {
       <motion.span whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }} transition={{ duration: 0.14 }}>
         <Link
           href="/play"
-          className="font-display inline-block w-64 rounded-md border border-arcade-cyan/50 bg-white/[0.02] px-8 py-4 text-center text-xs tracking-arcade text-arcade-cyan transition-colors duration-150 hover:border-arcade-cyan hover:bg-arcade-cyan/10 hover:shadow-glow-cyan sm:w-auto sm:px-10"
+          className="arcade-btn font-display inline-block w-64 rounded-md border border-[color:var(--accent-border)] bg-[color:var(--well)] px-8 py-4 text-center text-xs tracking-arcade text-[color:var(--accent)] transition-colors duration-150 hover:bg-[color:var(--accent-soft)] sm:w-auto sm:px-10"
         >
           [ CONFIGURE GAME ]
         </Link>
