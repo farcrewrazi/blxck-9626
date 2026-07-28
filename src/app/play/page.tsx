@@ -3,7 +3,7 @@ import Link from "next/link";
 const HINTS: Array<[string, string]> = [
   ["← →", "MOVE"],
   ["↑", "ROTATE"],
-  ["SPACE", "DROP"],
+  ["SPACE", "ROTATE"],
   ["C", "HOLD"],
 ];
 

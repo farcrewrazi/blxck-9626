@@ -14,7 +14,7 @@ const KEY_MAP: Record<string, InputAction> = {
   ArrowLeft: "move-left",
   ArrowRight: "move-right",
   ArrowDown: "soft-drop",
-  " ": "hard-drop",
+  " ": "rotate-cw",
   ArrowUp: "rotate-cw",
   x: "rotate-cw",
   X: "rotate-cw",

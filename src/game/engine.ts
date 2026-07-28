@@ -50,6 +50,7 @@ export function createEngine(config: GameConfig): Engine {
     while (nextQueue.length < 5) {
       nextQueue.push(nextFromBag());
     }
+    state.nextPieces = [...nextQueue];
   }
 
   let state: GameState = {
