@@ -2,40 +2,58 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence } from "framer-motion";
 import { createEngine, type Engine } from "@/game/engine";
 import { bindInput } from "@/game/input";
 import type { GameState, GameConfig } from "@/game/types";
-import { GameBoard } from "@/components/game/GameBoard";
-import { PiecePreview } from "@/components/game/PiecePreview";
-import { ScoreCounter } from "@/components/game/ScoreCounter";
+import { GameHUD } from "@/components/game/GameHUD";
+import { PauseModal } from "@/components/game/PauseModal";
+import { GameOverModal } from "@/components/game/GameOverModal";
 
 const defaultConfig: GameConfig = {
   mode: "solo",
   theme: "arcade-96",
-  soundtrack: "synthwave",
+  soundtrack: "breakbeat",
   stage: "neon-arcade",
-  difficulty: "normal",
+  difficulty: "hard",
 };
+
+type GameOverSummary = {
+  sessionId: string;
+  score: number;
+  lines: number;
+  level: number;
+  maxCombo: number;
+  durationMs: number;
+  isPersonalBest: boolean;
+};
+
+function readPersonalBest(): number {
+  if (typeof window === "undefined") return 0;
+  return Number(localStorage.getItem("personal-best") ?? "0") || 0;
+}
 
 export default function GamePage() {
   const router = useRouter();
   const engineRef = useRef<Engine | null>(null);
   const [state, setState] = useState<GameState | null>(null);
-  const [paused, setPaused] = useState(false);
+  const [highScore, setHighScore] = useState(0);
+  const [gameOver, setGameOver] = useState<GameOverSummary | null>(null);
+  const [boardKey, setBoardKey] = useState(0);
   const rafRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
+  const gameOverHandledRef = useRef(false);
 
   const togglePause = useCallback(() => {
     const engine = engineRef.current;
     if (!engine) return;
     const s = engine.getState();
-    if (s.status === "playing") {
-      engine.pause();
-      setPaused(true);
-    } else if (s.status === "paused") {
-      engine.resume();
-      setPaused(false);
-    }
+    if (s.status === "playing") engine.pause();
+    else if (s.status === "paused") engine.resume();
+  }, []);
+
+  useEffect(() => {
+    setHighScore(readPersonalBest());
   }, []);
 
   useEffect(() => {
@@ -55,7 +73,14 @@ export default function GamePage() {
       const s = engine.getState();
       setState({ ...s });
 
-      if (s.status === "game-over") {
+      if (s.status === "game-over" && !gameOverHandledRef.current) {
+        gameOverHandledRef.current = true;
+        const durationMs = (s.endedAt ?? Date.now()) - s.startedAt;
+        const previousBest = readPersonalBest();
+        const isPersonalBest = s.score > previousBest;
+        if (isPersonalBest) {
+          localStorage.setItem("personal-best", String(s.score));
+        }
         const sessionId = `solo-${Date.now()}`;
         sessionStorage.setItem(
           `result-${sessionId}`,
@@ -64,11 +89,20 @@ export default function GamePage() {
             lines: s.lines,
             level: s.level,
             maxCombo: s.maxCombo,
-            durationMs: (s.endedAt ?? Date.now()) - s.startedAt,
+            durationMs,
+            isPersonalBest,
           })
         );
-        router.push(`/result/${sessionId}`);
-        return;
+        setHighScore(Math.max(previousBest, s.score));
+        setGameOver({
+          sessionId,
+          score: s.score,
+          lines: s.lines,
+          level: s.level,
+          maxCombo: s.maxCombo,
+          durationMs,
+          isPersonalBest,
+        });
       }
 
       rafRef.current = requestAnimationFrame(loop);
@@ -80,58 +114,62 @@ export default function GamePage() {
       unbind();
       cancelAnimationFrame(rafRef.current);
     };
-  }, [router, togglePause]);
+  }, [togglePause]);
+
+  const restart = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    engine.start();
+    gameOverHandledRef.current = false;
+    setGameOver(null);
+    setBoardKey((k) => k + 1);
+  }, []);
+
+  const quitToMenu = useCallback(() => {
+    router.push("/");
+  }, [router]);
 
   if (!state) return null;
 
   const engine = engineRef.current!;
   const ghost = engine.getGhost();
+  const paused = state.status === "paused";
 
   return (
-    <main className="flex min-h-screen items-center justify-center gap-6 p-4">
-      <div className="flex flex-col gap-4">
-        <PiecePreview piece={state.heldPiece} label="HOLD" />
-        <ScoreCounter value={state.score} label="SCORE" />
-        <div className="flex flex-col items-center">
-          <span className="font-display text-[10px] text-neutral-500">LINES</span>
-          <span className="font-display text-sm text-neutral-300">{state.lines}</span>
-        </div>
-      </div>
+    <>
+      <GameHUD
+        state={state}
+        config={engine.getConfig()}
+        ghost={ghost}
+        highScore={highScore}
+        boardKey={boardKey}
+        engine={engine}
+        onPause={togglePause}
+      />
 
-      <div className="relative">
-        <GameBoard
-          board={state.board}
-          activePiece={state.activePiece}
-          ghostPiece={ghost}
-        />
-        {paused && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/80">
-            <span className="font-display text-xl text-arcade-purple">PAUSED</span>
-            <button
-              onClick={togglePause}
-              className="rounded border border-arcade-cyan px-6 py-2 font-display text-xs text-arcade-cyan hover:bg-arcade-cyan hover:text-black"
-            >
-              RESUME
-            </button>
-          </div>
+      <AnimatePresence>
+        {paused && !gameOver && (
+          <PauseModal
+            onResume={togglePause}
+            onRestart={restart}
+            onQuit={quitToMenu}
+          />
         )}
-      </div>
 
-      <div className="flex flex-col gap-4">
-        {state.nextPieces.slice(0, 3).map((p, i) => (
-          <PiecePreview key={i} piece={p} label={i === 0 ? "NEXT" : ""} />
-        ))}
-        <div className="flex flex-col items-center">
-          <span className="font-display text-[10px] text-neutral-500">LEVEL</span>
-          <span className="font-display text-sm text-arcade-green">{state.level}</span>
-        </div>
-        <div className="flex flex-col items-center">
-          <span className="font-display text-[10px] text-neutral-500">COMBO</span>
-          <span className="font-display text-sm text-arcade-purple">
-            {state.combo > 0 ? `×${state.combo}` : "—"}
-          </span>
-        </div>
-      </div>
-    </main>
+        {gameOver && (
+          <GameOverModal
+            score={gameOver.score}
+            lines={gameOver.lines}
+            level={gameOver.level}
+            maxCombo={gameOver.maxCombo}
+            durationMs={gameOver.durationMs}
+            isPersonalBest={gameOver.isPersonalBest}
+            onPlayAgain={restart}
+            onViewResults={() => router.push(`/result/${gameOver.sessionId}`)}
+            onMainMenu={quitToMenu}
+          />
+        )}
+      </AnimatePresence>
+    </>
   );
 }

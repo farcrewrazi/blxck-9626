@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { ScoreDisplay } from "@/components/game/ScoreDisplay";
+import { formatClock } from "@/lib/labels";
 
 type ResultData = {
   score: number;
@@ -10,6 +12,7 @@ type ResultData = {
   level: number;
   maxCombo: number;
   durationMs: number;
+  isPersonalBest?: boolean;
 };
 
 export default function ResultPage() {
@@ -28,57 +31,71 @@ export default function ResultPage() {
     const data: ResultData = JSON.parse(raw);
     setResult(data);
 
-    const best = Number(localStorage.getItem("personal-best") ?? "0");
-    if (data.score > best) {
-      localStorage.setItem("personal-best", String(data.score));
-      setIsPersonalBest(true);
+    if (typeof data.isPersonalBest === "boolean") {
+      setIsPersonalBest(data.isPersonalBest);
+    } else {
+      const best = Number(localStorage.getItem("personal-best") ?? "0");
+      if (data.score > best) {
+        localStorage.setItem("personal-best", String(data.score));
+        setIsPersonalBest(true);
+      }
     }
   }, [params, router]);
 
   if (!result) return null;
 
-  const minutes = Math.floor(result.durationMs / 60000);
-  const seconds = Math.floor((result.durationMs % 60000) / 1000);
-  const timeStr = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  const stats: Array<[string, string]> = [
+    ["LINES", String(result.lines)],
+    ["LEVEL", String(result.level).padStart(2, "0")],
+    ["MAX COMBO", `×${Math.max(0, result.maxCombo)}`],
+    ["TIME", formatClock(result.durationMs)],
+  ];
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6">
-      <h1 className="font-display text-2xl text-arcade-purple">GAME OVER</h1>
+    <main className="bg-arcade-stage relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-8">
+      <div className="bg-arcade-grid animate-grid-drift pointer-events-none absolute inset-0" aria-hidden />
+      <div className="crt-scanlines pointer-events-none fixed inset-0 z-40 opacity-50" aria-hidden />
+      <div className="crt-vignette pointer-events-none fixed inset-0 z-40" aria-hidden />
 
-      <span className="font-display text-4xl text-arcade-cyan">
-        {result.score.toLocaleString()}
-      </span>
+      <div className="glass-panel animate-modal-in relative z-10 w-full max-w-sm p-6 sm:p-8">
+        <p className="panel-title text-center">Session Complete</p>
+        <h1 className="font-display mt-2 text-center text-2xl tracking-arcade text-arcade-magenta text-glow-magenta">
+          GAME OVER
+        </h1>
 
-      {isPersonalBest && (
-        <span className="font-display text-xs text-arcade-green animate-pulse">
-          NEW PERSONAL BEST
-        </span>
-      )}
+        <div className="mt-6 flex flex-col items-center gap-2 rounded-md border border-arcade-cyan/20 bg-arcade-cyan/[0.04] px-4 py-4 shadow-glow-cyan">
+          <span className="panel-title">Final Score</span>
+          <ScoreDisplay value={result.score} size="lg" />
+          {isPersonalBest && (
+            <span className="font-display animate-pulse-glow mt-1 text-[9px] tracking-arcade text-arcade-green text-glow-soft">
+              NEW PERSONAL BEST
+            </span>
+          )}
+        </div>
 
-      <div className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
-        <span className="text-neutral-500">LINES</span>
-        <span className="text-right text-neutral-200">{result.lines}</span>
-        <span className="text-neutral-500">LEVEL</span>
-        <span className="text-right text-neutral-200">{result.level}</span>
-        <span className="text-neutral-500">MAX COMBO</span>
-        <span className="text-right text-neutral-200">{result.maxCombo}</span>
-        <span className="text-neutral-500">TIME</span>
-        <span className="text-right text-neutral-200">{timeStr}</span>
-      </div>
+        <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
+          {stats.map(([label, value]) => (
+            <div key={label} className="flex items-baseline justify-between gap-2">
+              <span className="text-[9px] tracking-hud text-[color:var(--text-low)]">{label}</span>
+              <span className="hud-value font-display text-[11px]">{value}</span>
+            </div>
+          ))}
+        </div>
 
-      <div className="flex flex-col gap-3 pt-4">
-        <Link
-          href="/game/solo"
-          className="rounded border border-arcade-green px-8 py-3 text-center font-display text-xs text-arcade-green transition hover:bg-arcade-green hover:text-black"
-        >
-          PLAY AGAIN
-        </Link>
-        <Link
-          href="/play"
-          className="rounded border border-neutral-600 px-8 py-3 text-center font-display text-xs text-neutral-400 transition hover:border-neutral-400 hover:text-neutral-200"
-        >
-          CHANGE MODE
-        </Link>
+        <div className="mt-6 flex flex-col gap-2.5">
+          <Link
+            href="/game/solo"
+            className="font-display w-full rounded-md border border-arcade-cyan/60 bg-arcade-cyan/10 px-7 py-3.5 text-center text-xs tracking-arcade text-arcade-cyan transition-colors duration-150 hover:bg-arcade-cyan hover:text-arcade-dark hover:shadow-glow-cyan-strong"
+          >
+            PLAY AGAIN
+          </Link>
+          <Link
+            href="/play"
+            className="font-display w-full rounded-md border border-arcade-line bg-white/[0.03] px-7 py-3.5 text-center text-xs tracking-arcade text-[#9db1d1] transition-colors duration-150 hover:border-arcade-cyan/50 hover:bg-white/[0.06] hover:text-[#eaf2ff]"
+          >
+            CHANGE MODE
+          </Link>
+        </div>
       </div>
     </main>
   );

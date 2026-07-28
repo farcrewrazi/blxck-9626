@@ -1,37 +1,59 @@
 "use client";
 
-import type { Piece } from "@/game/types";
-import { getShape, PIECE_COLORS } from "@/game/pieces";
+import type { PieceType } from "@/game/types";
+import { getShape } from "@/game/pieces";
+import { usePiecePalette } from "@/lib/piecePalette";
 
 type PiecePreviewProps = {
-  piece: Piece | null;
-  label: string;
+  type: PieceType | null;
+  cellSize?: number;
+  dimmed?: boolean;
 };
 
-export function PiecePreview({ piece, label }: PiecePreviewProps) {
-  return (
-    <div className="flex flex-col items-center gap-1">
-      <span className="font-display text-[10px] text-neutral-500">{label}</span>
-      <div className="flex h-16 w-16 items-center justify-center rounded border border-neutral-800 bg-black/60">
-        {piece ? <MiniPiece piece={piece} /> : <span className="text-neutral-700">—</span>}
-      </div>
-    </div>
-  );
+function trimShape(shape: number[][]): number[][] {
+  const rows = shape.filter((row) => row.some((c) => c === 1));
+  if (rows.length === 0) return shape;
+  const colCount = rows[0].length;
+  const activeCols: number[] = [];
+  for (let col = 0; col < colCount; col++) {
+    if (rows.some((row) => row[col] === 1)) activeCols.push(col);
+  }
+  return rows.map((row) => activeCols.map((col) => row[col]));
 }
 
-function MiniPiece({ piece }: { piece: Piece }) {
-  const shape = getShape(piece.type, 0);
-  const color = PIECE_COLORS[piece.type];
+export function PiecePreview({ type, cellSize = 12, dimmed = false }: PiecePreviewProps) {
+  const palette = usePiecePalette();
+
+  if (!type) return null;
+
+  const shape = trimShape(getShape(type, 0));
+  const color = palette[type];
+
   return (
     <div
-      className="grid gap-px"
-      style={{ gridTemplateColumns: `repeat(${shape[0].length}, 10px)` }}
+      className={`grid transition-opacity duration-200 ${dimmed ? "opacity-30 saturate-50" : ""}`}
+      style={{
+        gridTemplateColumns: `repeat(${shape[0].length}, ${cellSize}px)`,
+        gap: "2px",
+      }}
+      aria-label={`Piece ${type}`}
+      role="img"
     >
       {shape.flat().map((cell, i) => (
-        <div
+        <span
           key={i}
-          className="h-[10px] w-[10px]"
-          style={{ backgroundColor: cell ? color : "transparent" }}
+          className="rounded-cell"
+          style={
+            cell
+              ? {
+                  width: cellSize,
+                  height: cellSize,
+                  backgroundColor: color,
+                  boxShadow:
+                    "inset 0 2px 0 rgba(255,255,255,0.38), inset 0 -2px 0 rgba(0,0,0,0.42)",
+                }
+              : { width: cellSize, height: cellSize }
+          }
         />
       ))}
     </div>

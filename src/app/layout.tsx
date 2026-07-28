@@ -1,5 +1,21 @@
 import type { Metadata } from "next";
+import { Press_Start_2P, Space_Grotesk } from "next/font/google";
+import { AccessibilityProvider } from "@/lib/accessibility";
 import "./globals.css";
+
+const display = Press_Start_2P({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const ui = Space_Grotesk({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-ui",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "BLXCK//9626",
@@ -12,8 +28,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="font-ui antialiased">{children}</body>
+    <html lang="en" className={`${display.variable} ${ui.variable}`}>
+      <body className="font-ui antialiased">
+        <AccessibilityProvider>{children}</AccessibilityProvider>
+      </body>
     </html>
   );
 }
