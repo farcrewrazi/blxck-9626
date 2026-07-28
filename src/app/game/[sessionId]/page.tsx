@@ -5,18 +5,11 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { createEngine, type Engine } from "@/game/engine";
 import { bindInput } from "@/game/input";
-import type { GameState, GameConfig } from "@/game/types";
+import type { GameState } from "@/game/types";
+import { loadGameConfig } from "@/lib/gameConfig";
 import { GameHUD } from "@/components/game/GameHUD";
 import { PauseModal } from "@/components/game/PauseModal";
 import { GameOverModal } from "@/components/game/GameOverModal";
-
-const defaultConfig: GameConfig = {
-  mode: "solo",
-  theme: "arcade-96",
-  soundtrack: "breakbeat",
-  stage: "neon-arcade",
-  difficulty: "hard",
-};
 
 type GameOverSummary = {
   sessionId: string;
@@ -57,7 +50,7 @@ export default function GamePage() {
   }, []);
 
   useEffect(() => {
-    const engine = createEngine(defaultConfig);
+    const engine = createEngine({ ...loadGameConfig(), mode: "solo" });
     engineRef.current = engine;
     engine.start();
     setState({ ...engine.getState() });

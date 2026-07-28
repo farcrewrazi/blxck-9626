@@ -15,7 +15,7 @@ export const COLORBLIND_PALETTE: Record<PieceType, string> = {
   L: "#e69f00",
 };
 
-const CLASSIC_TO_TYPE = Object.fromEntries(
+export const CLASSIC_TO_TYPE = Object.fromEntries(
   (Object.keys(PIECE_COLORS) as PieceType[]).map((type) => [PIECE_COLORS[type], type])
 ) as Record<string, PieceType>;
 

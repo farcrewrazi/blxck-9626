@@ -137,6 +137,29 @@ const config: Config = {
           "0%, 100%": { opacity: "0.34" },
           "50%": { opacity: "0.52" },
         },
+        "hero-fall": {
+          "0%": { transform: "translate3d(0, -18vh, 0) rotate(0deg)" },
+          "100%": {
+            transform:
+              "translate3d(var(--fall-drift, 0px), 118vh, 0) rotate(var(--fall-spin, 0deg))",
+          },
+        },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        "reel-spin": {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
+        "coin-blink": {
+          "0%, 58%": { opacity: "1" },
+          "59%, 100%": { opacity: "0.12" },
+        },
+        "title-hum": {
+          "0%, 100%": { textShadow: "3px 0 0 rgba(255, 79, 216, 0.5), -3px 0 0 rgba(34, 211, 238, 0.5), 0 0 26px rgba(34, 211, 238, 0.3)" },
+          "50%": { textShadow: "4px 0 0 rgba(255, 79, 216, 0.65), -4px 0 0 rgba(34, 211, 238, 0.65), 0 0 40px rgba(34, 211, 238, 0.45)" },
+        },
       },
       animation: {
         "pulse-glow": "pulse-glow 1.1s ease-in-out infinite",
@@ -158,6 +181,11 @@ const config: Config = {
         "particle-rise": "particle-rise 22s linear infinite",
         "bg-drift": "bg-drift 46s ease-in-out infinite alternate",
         "scanline-shimmer": "scanline-shimmer 9s ease-in-out infinite",
+        "hero-fall": "hero-fall var(--fall-duration, 16s) linear infinite",
+        marquee: "marquee var(--marquee-duration, 38s) linear infinite",
+        "reel-spin": "reel-spin 2.6s linear infinite",
+        "coin-blink": "coin-blink 1.5s step-end infinite",
+        "title-hum": "title-hum 6s ease-in-out infinite",
       },
     },
   },
