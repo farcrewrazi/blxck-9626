@@ -59,9 +59,10 @@ const config: Config = {
           "0%, 55%": { opacity: "1" },
           "56%, 100%": { opacity: "0" },
         },
-        "clear-flash": {
-          "0%": { opacity: "0.95" },
-          "100%": { opacity: "0" },
+        "row-flash": {
+          "0%": { opacity: "0", transform: "scaleX(0.72)" },
+          "16%": { opacity: "0.85", transform: "scaleX(1)" },
+          "100%": { opacity: "0", transform: "scaleX(1)" },
         },
         "lock-shake": {
           "0%": { transform: "translate(0, 0)" },
@@ -113,7 +114,7 @@ const config: Config = {
         "pulse-glow": "pulse-glow 1.1s ease-in-out infinite",
         "soft-breathe": "soft-breathe 5s ease-in-out infinite",
         blink: "blink 1.1s step-end infinite",
-        "clear-flash": "clear-flash 0.38s ease-out forwards",
+        "row-flash": "row-flash 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards",
         "lock-shake": "lock-shake 0.18s ease-out",
         "callout-rise": "callout-rise 1s ease-out forwards",
         "level-banner": "level-banner 1.4s ease-out forwards",
