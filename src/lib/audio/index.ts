@@ -6,9 +6,11 @@ export {
   setMusicIntensity,
   setMusicVolume,
   setMusicMuted,
+  syncMusicSettings,
+  unlockMusic,
   isMusicPlaying,
   getCurrentTrack,
   previewTrack,
   stopPreview,
 } from "@/lib/audio/music";
-export { loadAudioSettings, saveAudioSettings, type AudioSettings } from "@/lib/audio/settings";
+export { getSettings, patchSettings, type AudioSettings } from "@/lib/audio/settings";

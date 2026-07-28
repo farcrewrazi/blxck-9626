@@ -15,6 +15,8 @@ import { TouchControls } from "@/components/game/TouchControls";
 import { Panel } from "@/components/ui/Panel";
 import { PiecePreview } from "@/components/game/PiecePreview";
 import { padScore } from "@/lib/labels";
+import { getSettings } from "@/lib/audio/settings";
+import { setMusicMuted } from "@/lib/audio/music";
 
 type GameHUDProps = {
   state: GameState;
@@ -58,6 +60,8 @@ export function GameHUD({
   onPause,
 }: GameHUDProps) {
   const paused = state.status === "paused";
+  const audioSettings = getSettings();
+  const musicOn = !audioSettings.musicMuted && !audioSettings.muted;
 
   return (
     <main className="bg-arcade-stage relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-2 py-3 sm:px-4">
@@ -107,14 +111,27 @@ export function GameHUD({
               {padScore(highScore)}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onPause}
-            aria-label={paused ? "Resume game" : "Pause game"}
-            className="font-display rounded-md border border-arcade-line px-2.5 py-1.5 text-[9px] text-[color:var(--text-mid)] transition-colors duration-150 hover:border-arcade-cyan/60 hover:text-arcade-cyan hover:shadow-glow-cyan"
-          >
-            {paused ? "▶" : "II"}
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setMusicMuted(!audioSettings.musicMuted)}
+              aria-label={musicOn ? "Turn music off" : "Turn music on"}
+              aria-pressed={musicOn}
+              className={`font-display rounded-md border border-arcade-line px-2.5 py-1.5 text-[9px] transition-colors duration-150 hover:border-arcade-cyan/60 hover:text-arcade-cyan hover:shadow-glow-cyan ${
+                musicOn ? "text-arcade-cyan" : "text-[color:var(--text-low)] line-through"
+              }`}
+            >
+              ♪
+            </button>
+            <button
+              type="button"
+              onClick={onPause}
+              aria-label={paused ? "Resume game" : "Pause game"}
+              className="font-display rounded-md border border-arcade-line px-2.5 py-1.5 text-[9px] text-[color:var(--text-mid)] transition-colors duration-150 hover:border-arcade-cyan/60 hover:text-arcade-cyan hover:shadow-glow-cyan"
+            >
+              {paused ? "▶" : "II"}
+            </button>
+          </div>
         </header>
 
         <div className="flex items-stretch justify-center gap-2 sm:gap-2.5">

@@ -1,4 +1,4 @@
-import { loadAudioSettings, saveAudioSettings, type AudioSettings } from "@/lib/audio/settings";
+import { getSettings, patchSettings, type AudioSettings } from "@/lib/audio/settings";
 
 type SfxName =
   | "move"
@@ -15,8 +15,6 @@ type SfxName =
   | "buttonHover";
 
 let ctx: AudioContext | null = null;
-let settings: AudioSettings = { musicVolume: 0.7, sfxVolume: 0.9, muted: false };
-let initialized = false;
 
 function getCtx(): AudioContext {
   if (!ctx) {
@@ -29,23 +27,21 @@ function getCtx(): AudioContext {
 }
 
 export function initAudio(): void {
-  if (initialized) return;
-  settings = loadAudioSettings();
-  initialized = true;
+  getSettings();
 }
 
 export function getAudioSettings(): AudioSettings {
-  return { ...settings };
+  return getSettings();
 }
 
 export function updateAudioSettings(patch: Partial<AudioSettings>): void {
-  settings = { ...settings, ...patch };
-  saveAudioSettings(settings);
+  patchSettings(patch);
 }
 
 function effectiveSfxVolume(): number {
-  if (settings.muted) return 0;
-  return settings.sfxVolume;
+  const s = getSettings();
+  if (s.muted) return 0;
+  return s.sfxVolume;
 }
 
 function osc(
@@ -160,7 +156,6 @@ const SFX: Record<SfxName, () => void> = {
 };
 
 export function playSfx(name: SfxName): void {
-  if (!initialized) initAudio();
   SFX[name]();
 }
 

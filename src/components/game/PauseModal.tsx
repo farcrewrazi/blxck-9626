@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArcadeButton } from "@/components/ui/ArcadeButton";
 import { useAccessibility } from "@/lib/accessibility";
 import { getAudioSettings, updateAudioSettings } from "@/lib/audio/sfx";
-import { setMusicVolume, setMusicMuted } from "@/lib/audio/music";
+import { syncMusicSettings } from "@/lib/audio/music";
 
 type PauseModalProps = {
   onResume: () => void;
@@ -93,8 +93,7 @@ export function PauseModal({ onResume, onRestart, onQuit }: PauseModalProps) {
     const next = { ...audio, ...patch };
     setAudio(next);
     updateAudioSettings(patch);
-    if (patch.musicVolume !== undefined) setMusicVolume(patch.musicVolume);
-    if (patch.muted !== undefined) setMusicMuted(patch.muted);
+    syncMusicSettings();
   };
 
   return (
@@ -146,8 +145,13 @@ export function PauseModal({ onResume, onRestart, onQuit }: PauseModalProps) {
           >
             <div className="mt-4 rounded-md border border-white/[0.06] bg-black/25 p-2">
               <p className="panel-title px-2 pb-1 pt-1">Audio</p>
-              <VolumeSlider
+              <PrefToggle
                 label="MUSIC"
+                checked={!audio.musicMuted}
+                onChange={(v) => patchAudio({ musicMuted: !v })}
+              />
+              <VolumeSlider
+                label="MUSIC VOL"
                 value={audio.musicVolume}
                 onChange={(v) => patchAudio({ musicVolume: v })}
               />

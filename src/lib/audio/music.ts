@@ -1,106 +1,41 @@
 import * as Tone from "tone";
 import type { SoundtrackId } from "@/game/types";
-import { loadAudioSettings, saveAudioSettings, type AudioSettings } from "@/lib/audio/settings";
+import { getSettings, patchSettings } from "@/lib/audio/settings";
+import {
+  TRACKS,
+  STEPS_PER_BAR,
+  effectiveTier,
+  type IntensityTier,
+  type MelodyEvent,
+  type TrackDef,
+} from "@/lib/audio/theory";
 
-type TrackDef = {
-  bpm: number;
-  root: string;
-  scale: string[];
-  bassWave: OscillatorType;
-  leadWave: OscillatorType;
-  swing: number;
-  delayTime: string;
-  delayFeedback: number;
-};
-
-const TRACKS: Record<SoundtrackId, TrackDef> = {
-  "8-bit-classic": {
-    bpm: 140,
-    root: "C3",
-    scale: ["C", "D", "E", "G", "A"],
-    bassWave: "square",
-    leadWave: "square",
-    swing: 0,
-    delayTime: "8n",
-    delayFeedback: 0.3,
-  },
-  synthwave: {
-    bpm: 118,
-    root: "A2",
-    scale: ["A", "C", "D", "E", "G"],
-    bassWave: "sawtooth",
-    leadWave: "triangle",
-    swing: 0.1,
-    delayTime: "4n.",
-    delayFeedback: 0.4,
-  },
-  breakbeat: {
-    bpm: 165,
-    root: "G2",
-    scale: ["G", "A", "Bb", "D", "E"],
-    bassWave: "sawtooth",
-    leadWave: "square",
-    swing: 0.05,
-    delayTime: "16n",
-    delayFeedback: 0.25,
-  },
-  "lo-fi-arcade": {
-    bpm: 84,
-    root: "B2",
-    scale: ["B", "C", "D", "E", "F", "G", "A"],
-    bassWave: "triangle",
-    leadWave: "sine",
-    swing: 0.22,
-    delayTime: "4n",
-    delayFeedback: 0.45,
-  },
-  "drum-bass": {
-    bpm: 174,
-    root: "F2",
-    scale: ["F", "Ab", "Bb", "B", "C", "Eb"],
-    bassWave: "sawtooth",
-    leadWave: "sawtooth",
-    swing: 0,
-    delayTime: "8n.",
-    delayFeedback: 0.2,
-  },
-  "cyber-ambient": {
-    bpm: 96,
-    root: "E2",
-    scale: ["E", "F", "G", "B", "C"],
-    bassWave: "sine",
-    leadWave: "triangle",
-    swing: 0.15,
-    delayTime: "2n",
-    delayFeedback: 0.55,
-  },
-};
-
-let settings: AudioSettings = { musicVolume: 0.7, sfxVolume: 0.9, muted: false };
 let initialized = false;
 let currentTrack: SoundtrackId | null = null;
-let currentIntensity = 0;
+let currentTier: IntensityTier = 0;
 let playing = false;
+let step = 0;
 let previewTimeout: ReturnType<typeof setTimeout> | null = null;
+let melodyMap: Map<number, MelodyEvent> = new Map();
 
 let masterVol: Tone.Volume | null = null;
-let layerAGain: Tone.Gain | null = null;
-let layerBGain: Tone.Gain | null = null;
-let layerCGain: Tone.Gain | null = null;
+let bassGain: Tone.Gain | null = null;
+let padGain: Tone.Gain | null = null;
+let drumGain: Tone.Gain | null = null;
+let leadGain: Tone.Gain | null = null;
+let fxGain: Tone.Gain | null = null;
 
 let bassSynth: Tone.MonoSynth | null = null;
+let padSynth: Tone.PolySynth | null = null;
 let kickSynth: Tone.MembraneSynth | null = null;
+let snareSynth: Tone.NoiseSynth | null = null;
 let hatSynth: Tone.NoiseSynth | null = null;
+let openHatSynth: Tone.NoiseSynth | null = null;
 let leadSynth: Tone.Synth | null = null;
 let delay: Tone.FeedbackDelay | null = null;
 let reverb: Tone.Reverb | null = null;
 
-let bassLoop: Tone.Loop | null = null;
-let drumLoop: Tone.Loop | null = null;
-let leadLoop: Tone.Loop | null = null;
-let fillLoop: Tone.Loop | null = null;
-
-let barCount = 0;
+let loop: Tone.Loop | null = null;
 
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -110,153 +45,135 @@ function chance(p: number): boolean {
   return Math.random() < p;
 }
 
-function noteFromScale(track: TrackDef, octaveOffset: number): string {
-  const degree = pick(track.scale);
-  const rootNote = track.root.replace(/\d/, "");
-  const rootOct = parseInt(track.root.replace(/\D/g, "")) + octaveOffset;
-  return `${degree === rootNote ? rootNote : degree}${rootOct}`;
+function stepsToSeconds(steps: number): number {
+  return steps * Tone.Time("16n").toSeconds();
 }
+
+const BASS_LEVELS = [0.55, 0.62, 0.78, 0.88];
+const PAD_LEVELS = [0.5, 0.32, 0, 0];
+const DRUM_LEVELS = [0, 0.55, 0.72, 0.88];
+const LEAD_LEVELS = [0, 0.22, 0.6, 0.72];
+const FX_LEVELS = [0, 0, 0, 0.5];
 
 export function initMusic(): void {
   if (initialized) return;
-  settings = loadAudioSettings();
+  getSettings();
   initialized = true;
 }
 
 function effectiveVolume(): number {
-  if (settings.muted) return -Infinity;
-  return Tone.gainToDb(settings.musicVolume);
+  const s = getSettings();
+  if (s.muted || s.musicMuted) return -Infinity;
+  return Tone.gainToDb(s.musicVolume);
+}
+
+function applyMaster(): void {
+  if (masterVol) {
+    masterVol.volume.value = effectiveVolume();
+  }
+}
+
+function rampTo(gain: Tone.Gain | null, target: number, now: number, ramp: number): void {
+  if (!gain) return;
+  gain.gain.cancelScheduledValues(now);
+  if (ramp <= 0) {
+    gain.gain.value = target;
+    return;
+  }
+  gain.gain.setValueAtTime(gain.gain.value, now);
+  gain.gain.linearRampToValueAtTime(target, now + ramp);
+}
+
+function applyTierGains(tier: IntensityTier, ramp: number): void {
+  const now = Tone.now();
+  rampTo(bassGain, BASS_LEVELS[tier], now, ramp);
+  rampTo(padGain, PAD_LEVELS[tier], now, ramp);
+  rampTo(drumGain, DRUM_LEVELS[tier], now, ramp);
+  rampTo(leadGain, LEAD_LEVELS[tier], now, ramp);
+  rampTo(fxGain, FX_LEVELS[tier], now, ramp);
 }
 
 function disposeNodes(): void {
-  bassLoop?.dispose();
-  drumLoop?.dispose();
-  leadLoop?.dispose();
-  fillLoop?.dispose();
+  loop?.dispose();
   bassSynth?.dispose();
+  padSynth?.dispose();
   kickSynth?.dispose();
+  snareSynth?.dispose();
   hatSynth?.dispose();
+  openHatSynth?.dispose();
   leadSynth?.dispose();
   delay?.dispose();
   reverb?.dispose();
-  layerAGain?.dispose();
-  layerBGain?.dispose();
-  layerCGain?.dispose();
+  bassGain?.dispose();
+  padGain?.dispose();
+  drumGain?.dispose();
+  leadGain?.dispose();
+  fxGain?.dispose();
   masterVol?.dispose();
 
-  bassLoop = drumLoop = leadLoop = fillLoop = null;
-  bassSynth = kickSynth = hatSynth = leadSynth = null;
+  loop = null;
+  bassSynth = padSynth = null;
+  kickSynth = snareSynth = hatSynth = openHatSynth = null;
+  leadSynth = null;
   delay = reverb = null;
-  layerAGain = layerBGain = layerCGain = null;
+  bassGain = padGain = drumGain = leadGain = fxGain = null;
   masterVol = null;
 }
 
-export function startMusic(trackId: SoundtrackId): void {
-  initMusic();
-  stopMusic();
+function scheduleStep(time: number): void {
+  if (!currentTrack) return;
+  const track: TrackDef = TRACKS[currentTrack];
+  const total = track.bars * STEPS_PER_BAR;
+  const s = step % total;
+  step = (step + 1) % total;
 
-  currentTrack = trackId;
-  playing = true;
-  barCount = 0;
+  const bar = Math.floor(s / STEPS_PER_BAR);
+  const inBar = s % STEPS_PER_BAR;
+  const chord = track.chords[bar];
+  const tier = currentTier;
 
-  const track = TRACKS[trackId];
-  Tone.getTransport().bpm.value = track.bpm;
-  Tone.getTransport().swing = track.swing;
-  Tone.getTransport().swingSubdivision = "8n";
+  const bassSteps = tier >= 2 ? track.bass.full : track.bass.sparse;
+  if (bassSynth && bassSteps.includes(inBar)) {
+    const useFifth = track.bass.fifth && bassSteps.indexOf(inBar) % 2 === 1;
+    const note = useFifth ? chord.fifth : chord.bass;
+    bassSynth.triggerAttackRelease(note, tier >= 2 ? 0.16 : 0.3, time);
+  }
 
-  masterVol = new Tone.Volume(effectiveVolume()).toDestination();
+  if (padSynth && tier <= 1 && inBar === 0) {
+    padSynth.triggerAttackRelease(chord.tones, "1n", time);
+  }
 
-  layerAGain = new Tone.Gain(1).connect(masterVol);
-  layerBGain = new Tone.Gain(currentIntensity >= 1 ? 0.7 : 0).connect(masterVol);
-  layerCGain = new Tone.Gain(currentIntensity >= 2 ? 0.5 : 0).connect(masterVol);
-
-  reverb = new Tone.Reverb({ decay: 2.5, wet: 0.2 }).connect(masterVol);
-  delay = new Tone.FeedbackDelay(track.delayTime, track.delayFeedback).connect(reverb);
-
-  bassSynth = new Tone.MonoSynth({
-    oscillator: { type: track.bassWave },
-    filter: { Q: 2, rolloff: -12 },
-    envelope: { attack: 0.02, decay: 0.2, sustain: 0.4, release: 0.3 },
-    filterEnvelope: { attack: 0.04, decay: 0.15, sustain: 0.5, release: 0.3, baseFrequency: 200, octaves: 3 },
-  }).connect(layerAGain);
-
-  kickSynth = new Tone.MembraneSynth({
-    pitchDecay: 0.05,
-    octaves: 6,
-    envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.1 },
-  }).connect(layerBGain);
-
-  hatSynth = new Tone.NoiseSynth({
-    noise: { type: "white" },
-    envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 },
-  }).connect(layerBGain);
-
-  leadSynth = new Tone.Synth({
-    oscillator: { type: track.leadWave },
-    envelope: { attack: 0.01, decay: 0.2, sustain: 0.2, release: 0.4 },
-  }).connect(delay);
-  delay.connect(layerCGain);
-
-  bassLoop = new Tone.Loop((time) => {
-    if (!bassSynth) return;
-    barCount++;
-    const note = noteFromScale(track, 0);
-    const dur = chance(0.3) ? "2n" : "4n";
-    bassSynth.triggerAttackRelease(note, dur, time);
-
-    if (chance(0.25)) {
-      const ghost = noteFromScale(track, 0);
-      bassSynth.triggerAttackRelease(ghost, "8n", time + Tone.Time("8n").toSeconds());
+  if (leadSynth && tier >= 2) {
+    const ev = melodyMap.get(s);
+    if (ev) {
+      leadSynth.triggerAttackRelease(ev.note, stepsToSeconds(ev.dur), time);
+    } else if (tier >= 3 && inBar % 4 === 2 && chance(0.45)) {
+      leadSynth.triggerAttackRelease(pick(chord.tones), stepsToSeconds(1), time);
     }
-  }, "2n").start(0);
+  }
 
-  drumLoop = new Tone.Loop((time) => {
-    if (currentIntensity < 1) return;
-
-    if (chance(0.85)) {
-      kickSynth?.triggerAttackRelease("C1", "8n", time);
+  if (tier >= 1) {
+    const d = track.drums;
+    if (kickSynth && d.kick.includes(inBar)) {
+      kickSynth.triggerAttackRelease("C1", "8n", time);
     }
-
-    if (currentIntensity >= 2 && chance(0.7)) {
-      hatSynth?.triggerAttackRelease("32n", time + Tone.Time("8n").toSeconds());
+    if (snareSynth && d.snare.includes(inBar)) {
+      snareSynth.triggerAttackRelease("16n", time);
     }
-
-    if (currentIntensity >= 3 && chance(0.5)) {
-      hatSynth?.triggerAttackRelease("32n", time + Tone.Time("16n").toSeconds());
+    if (hatSynth && d.hat.includes(inBar)) {
+      hatSynth.triggerAttackRelease("32n", time, tier >= 2 ? 0.5 : 0.35);
     }
-
-    if (currentIntensity >= 2 && barCount % 4 === 3 && chance(0.6)) {
-      kickSynth?.triggerAttackRelease("C1", "16n", time + Tone.Time("8n.").toSeconds());
+    if (hatSynth && tier >= 2 && inBar % 2 === 1 && !d.hat.includes(inBar) && chance(0.55)) {
+      hatSynth.triggerAttackRelease("32n", time, 0.18);
     }
-  }, "4n").start(0);
+  }
 
-  leadLoop = new Tone.Loop((time) => {
-    if (currentIntensity < 2 || !leadSynth) return;
-    if (!chance(0.55)) return;
-
-    const octOffset = chance(0.2) ? 2 : 1;
-    const note = noteFromScale(track, octOffset);
-    const dur = pick(["8n", "8n", "4n", "16n"]);
-    leadSynth.triggerAttackRelease(note, dur, time);
-  }, "4n").start("8n");
-
-  fillLoop = new Tone.Loop((time) => {
-    if (currentIntensity < 3 || !leadSynth) return;
-    if (!chance(0.4)) return;
-
-    const note = noteFromScale(track, 2);
-    leadSynth.triggerAttackRelease(note, "16n", time);
-
-    if (chance(0.3)) {
-      const note2 = noteFromScale(track, 1);
-      leadSynth.triggerAttackRelease(note2, "16n", time + Tone.Time("16n").toSeconds());
-    }
-  }, "2n").start("4n");
-
-  Tone.getTransport().start();
+  if (openHatSynth && tier >= 3 && track.drums.openHat.includes(inBar)) {
+    openHatSynth.triggerAttackRelease("16n", time, 0.4);
+  }
 }
 
-export function stopMusic(): void {
+function teardown(): void {
   if (previewTimeout) {
     clearTimeout(previewTimeout);
     previewTimeout = null;
@@ -266,50 +183,117 @@ export function stopMusic(): void {
   disposeNodes();
   playing = false;
   currentTrack = null;
-  currentIntensity = 0;
-  barCount = 0;
+  step = 0;
+  melodyMap = new Map();
+}
+
+export function startMusic(trackId: SoundtrackId): void {
+  initMusic();
+  teardown();
+  void Tone.start();
+
+  currentTrack = trackId;
+  playing = true;
+  step = 0;
+
+  const track = TRACKS[trackId];
+  melodyMap = new Map(track.melody.map((ev) => [ev.step, ev]));
+
+  Tone.getTransport().bpm.value = track.bpm;
+  Tone.getTransport().swing = track.swing;
+  Tone.getTransport().swingSubdivision = "8n";
+
+  masterVol = new Tone.Volume(effectiveVolume()).toDestination();
+
+  bassGain = new Tone.Gain(BASS_LEVELS[currentTier]).connect(masterVol);
+  padGain = new Tone.Gain(PAD_LEVELS[currentTier]).connect(masterVol);
+  drumGain = new Tone.Gain(DRUM_LEVELS[currentTier]).connect(masterVol);
+  leadGain = new Tone.Gain(LEAD_LEVELS[currentTier]).connect(masterVol);
+  fxGain = new Tone.Gain(FX_LEVELS[currentTier]).connect(masterVol);
+
+  reverb = new Tone.Reverb({ decay: 2.5, wet: track.reverbWet }).connect(padGain);
+  delay = new Tone.FeedbackDelay(track.delayTime, track.delayFeedback).connect(leadGain);
+
+  bassSynth = new Tone.MonoSynth({
+    oscillator: { type: track.bassWave },
+    filter: { Q: 2, rolloff: -12 },
+    envelope: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 0.25 },
+    filterEnvelope: { attack: 0.03, decay: 0.15, sustain: 0.5, release: 0.3, baseFrequency: 220, octaves: 3 },
+  }).connect(bassGain);
+  bassSynth.volume.value = -6;
+
+  padSynth = new Tone.PolySynth(Tone.Synth, {
+    oscillator: { type: track.padWave },
+    envelope: { attack: 0.4, decay: 0.3, sustain: 0.6, release: 1.2 },
+  }).connect(reverb);
+  padSynth.volume.value = -14;
+
+  kickSynth = new Tone.MembraneSynth({
+    pitchDecay: 0.05,
+    octaves: 6,
+    envelope: { attack: 0.001, decay: 0.22, sustain: 0, release: 0.1 },
+  }).connect(drumGain);
+  kickSynth.volume.value = -4;
+
+  snareSynth = new Tone.NoiseSynth({
+    noise: { type: "pink" },
+    envelope: { attack: 0.001, decay: 0.13, sustain: 0, release: 0.06 },
+  }).connect(drumGain);
+  snareSynth.volume.value = -12;
+
+  hatSynth = new Tone.NoiseSynth({
+    noise: { type: "white" },
+    envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 },
+  }).connect(drumGain);
+  hatSynth.volume.value = -18;
+
+  openHatSynth = new Tone.NoiseSynth({
+    noise: { type: "white" },
+    envelope: { attack: 0.001, decay: 0.28, sustain: 0, release: 0.12 },
+  }).connect(fxGain);
+  openHatSynth.volume.value = -16;
+
+  leadSynth = new Tone.Synth({
+    oscillator: { type: track.leadWave },
+    envelope: { attack: 0.01, decay: 0.18, sustain: 0.35, release: 0.35 },
+  });
+  leadSynth.connect(leadGain);
+  leadSynth.connect(delay);
+  leadSynth.volume.value = -10;
+
+  loop = new Tone.Loop((time) => scheduleStep(time), "16n").start(0);
+
+  Tone.getTransport().start();
+}
+
+export function stopMusic(): void {
+  teardown();
+  currentTier = 0;
 }
 
 export function setMusicIntensity(level: number, danger: boolean): void {
-  let intensity: number;
-  if (level <= 3) intensity = 0;
-  else if (level <= 7) intensity = 1;
-  else if (level <= 12) intensity = 2;
-  else intensity = 3;
-
-  if (danger) intensity = Math.min(3, intensity + 1);
-  if (intensity === currentIntensity) return;
-  currentIntensity = intensity;
-
-  const now = Tone.now();
-  if (layerBGain) {
-    const target = intensity >= 1 ? Math.min(1, 0.5 + intensity * 0.15) : 0;
-    layerBGain.gain.cancelScheduledValues(now);
-    layerBGain.gain.setValueAtTime(layerBGain.gain.value, now);
-    layerBGain.gain.linearRampToValueAtTime(target, now + 1.5);
-  }
-  if (layerCGain) {
-    const target = intensity >= 2 ? Math.min(0.8, 0.3 + (intensity - 1) * 0.2) : 0;
-    layerCGain.gain.cancelScheduledValues(now);
-    layerCGain.gain.setValueAtTime(layerCGain.gain.value, now);
-    layerCGain.gain.linearRampToValueAtTime(target, now + 1.5);
-  }
+  const tier = effectiveTier(level, danger);
+  if (tier === currentTier) return;
+  currentTier = tier;
+  applyTierGains(tier, 1.5);
 }
 
 export function setMusicVolume(vol: number): void {
-  settings.musicVolume = vol;
-  saveAudioSettings(settings);
-  if (masterVol) {
-    masterVol.volume.value = effectiveVolume();
-  }
+  patchSettings({ musicVolume: vol });
+  applyMaster();
 }
 
 export function setMusicMuted(muted: boolean): void {
-  settings.muted = muted;
-  saveAudioSettings(settings);
-  if (masterVol) {
-    masterVol.volume.value = effectiveVolume();
-  }
+  patchSettings({ musicMuted: muted });
+  applyMaster();
+}
+
+export function syncMusicSettings(): void {
+  applyMaster();
+}
+
+export function unlockMusic(): void {
+  void Tone.start();
 }
 
 export function isMusicPlaying(): boolean {
@@ -324,17 +308,17 @@ export function previewTrack(trackId: SoundtrackId): void {
   initMusic();
   const wasPlaying = playing;
   const prevTrack = currentTrack;
-  const prevIntensity = currentIntensity;
+  const prevTier = currentTier;
 
   stopMusic();
-  currentIntensity = 2;
+  currentTier = 2;
   startMusic(trackId);
 
   previewTimeout = setTimeout(() => {
     if (currentTrack === trackId && playing) {
       stopMusic();
       if (wasPlaying && prevTrack) {
-        currentIntensity = prevIntensity;
+        currentTier = prevTier;
         startMusic(prevTrack);
       }
     }
