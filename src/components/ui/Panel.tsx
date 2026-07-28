@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-type PanelAccent = "cyan" | "magenta" | "green" | "amber" | "none";
+type PanelAccent = "cyan" | "magenta" | "green" | "amber" | "purple" | "none";
 
 type PanelProps = {
   title?: string;
@@ -22,6 +22,7 @@ const ACCENT_DOT: Record<PanelAccent, string> = {
   magenta: "bg-arcade-magenta shadow-glow-magenta",
   green: "bg-arcade-green shadow-glow-green",
   amber: "bg-arcade-amber shadow-glow-amber",
+  purple: "bg-arcade-purple shadow-glow-purple",
   none: "bg-transparent",
 };
 

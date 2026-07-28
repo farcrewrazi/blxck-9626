@@ -10,9 +10,9 @@ type StageDisplayProps = {
 
 export function StageDisplay({ stage }: StageDisplayProps) {
   return (
-    <Panel title="Stage" accent="amber">
+    <Panel title="Stage" accent="purple">
       <div className="flex items-center justify-center py-1">
-        <span className="font-display text-glow-soft text-2xl leading-none text-arcade-amber">
+        <span className="font-display text-glow-soft text-lg leading-none text-arcade-purple">
           01
         </span>
       </div>

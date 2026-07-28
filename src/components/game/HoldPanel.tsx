@@ -24,8 +24,13 @@ export function HoldPanel({ heldPiece, canHold }: HoldPanelProps) {
             <PiecePreview type={heldPiece.type} cellSize={13} dimmed={!canHold} />
           </motion.div>
         ) : (
-          <div className="flex h-14 w-14 items-center justify-center rounded-md border border-dashed border-arcade-line">
-            <span className="font-display text-[10px] text-arcade-line">?</span>
+          <div className="grid grid-cols-2 gap-[3px] opacity-60" aria-hidden>
+            {[0, 1, 2, 3].map((i) => (
+              <span
+                key={i}
+                className="h-3.5 w-3.5 rounded-[3px] border border-dashed border-arcade-line"
+              />
+            ))}
           </div>
         )}
       </div>

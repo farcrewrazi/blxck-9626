@@ -32,8 +32,8 @@ function Equalizer() {
 
 export function StatusBar({ config }: StatusBarProps) {
   return (
-    <footer className="flex items-center justify-between gap-3 rounded-md border border-white/[0.05] bg-black/30 px-3 py-2 text-[10px] tracking-hud text-[color:var(--text-low)]">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <footer className="flex items-center justify-between gap-4 rounded-md border border-white/[0.05] bg-black/30 px-3.5 py-2.5 text-[10px] tracking-hud text-[color:var(--text-low)]">
+      <div className="flex min-w-0 items-center gap-3">
         <span className="shrink-0 text-arcade-cyan/80">
           {THEME_LABELS[config.theme].toUpperCase()}
         </span>
@@ -47,9 +47,9 @@ export function StatusBar({ config }: StatusBarProps) {
         <span className="truncate">{DIFFICULTY_LABELS[config.difficulty].toUpperCase()}</span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-3">
         <Equalizer />
-        <span className="text-arcade-magenta/80">
+        <span className="text-arcade-magenta/70">
           {SOUNDTRACK_LABELS[config.soundtrack].toUpperCase()}
         </span>
         <Dot />

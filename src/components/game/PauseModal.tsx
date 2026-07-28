@@ -63,7 +63,7 @@ export function PauseModal({ onResume, onRestart, onQuit }: PauseModalProps) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#02040a]/78 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#02040a]/80 p-4 backdrop-blur-lg"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -72,12 +72,16 @@ export function PauseModal({ onResume, onRestart, onQuit }: PauseModalProps) {
       aria-modal="true"
       aria-label="Game paused"
     >
+      <div
+        className="animate-soft-breathe pointer-events-none absolute h-72 w-72 rounded-full bg-arcade-cyan/[0.05] blur-3xl"
+        aria-hidden
+      />
       <motion.div
-        className="glass-panel w-full max-w-xs p-6"
-        initial={{ opacity: 0, y: 16, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 10, scale: 0.98 }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className="glass-panel modal-depth w-full max-w-xs p-6"
+        initial={{ opacity: 0, y: 14, scale: 0.97, filter: "blur(6px)" }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+        exit={{ opacity: 0, y: 10, scale: 0.98, filter: "blur(4px)" }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       >
         <p className="panel-title text-center">Session Suspended</p>
         <h2 className="font-display animate-pulse-glow mt-2 text-center text-xl tracking-arcade text-arcade-cyan text-glow-cyan">

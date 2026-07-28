@@ -42,7 +42,7 @@ export function ArcadeButton({
       whileHover={{ y: -1 }}
       whileTap={{ scale: 0.97, y: 0 }}
       transition={{ duration: 0.12 }}
-      className={`font-display w-full rounded-md border tracking-arcade transition-colors duration-150 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`font-display w-full rounded-md border transition-[color,background-color,border-color,box-shadow] duration-150 tracking-arcade ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
     >
       {children}
     </motion.button>

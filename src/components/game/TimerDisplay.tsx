@@ -42,7 +42,7 @@ export function useSessionClock(startedAt: number, status: GameStatus): number {
 export function TimerValue({ startedAt, status }: TimerDisplayProps) {
   const elapsed = useSessionClock(startedAt, status);
   return (
-    <span className="hud-value font-display text-[11px] leading-none">
+    <span className="hud-value font-display text-xs leading-none">
       {formatClock(elapsed)}
     </span>
   );

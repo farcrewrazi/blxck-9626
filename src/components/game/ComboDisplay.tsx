@@ -21,7 +21,7 @@ export function ComboDisplay({ combo, maxCombo }: ComboDisplayProps) {
             initial={{ scale: 1.4, opacity: 0.3 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className={`font-display text-xl leading-none ${
+            className={`font-display text-lg leading-none ${
               hot
                 ? "text-glow-magenta animate-pulse-glow text-arcade-magenta"
                 : "text-arcade-magenta/90"
@@ -30,7 +30,7 @@ export function ComboDisplay({ combo, maxCombo }: ComboDisplayProps) {
             ×{combo}
           </motion.span>
         ) : (
-          <span className="font-display text-xl leading-none text-arcade-line">—</span>
+          <span className="font-display text-lg leading-none text-arcade-line">—</span>
         )}
       </div>
       <p className="mt-1 text-center text-[9px] tracking-hud text-[color:var(--text-low)]">

@@ -26,6 +26,28 @@ type GameHUDProps = {
   onPause: () => void;
 };
 
+const PARTICLES: Array<{
+  left: number;
+  top: number;
+  size: number;
+  delay: number;
+  duration: number;
+  color: string;
+}> = [
+  { left: 6, top: 82, size: 2, delay: 0, duration: 23, color: "rgba(34, 211, 238, 0.38)" },
+  { left: 14, top: 64, size: 1.5, delay: 4, duration: 27, color: "rgba(234, 242, 255, 0.28)" },
+  { left: 22, top: 90, size: 2, delay: 9, duration: 21, color: "rgba(34, 211, 238, 0.3)" },
+  { left: 31, top: 72, size: 1.5, delay: 2, duration: 26, color: "rgba(168, 85, 247, 0.26)" },
+  { left: 41, top: 88, size: 2, delay: 12, duration: 24, color: "rgba(34, 211, 238, 0.32)" },
+  { left: 50, top: 60, size: 1.5, delay: 6, duration: 28, color: "rgba(234, 242, 255, 0.22)" },
+  { left: 58, top: 84, size: 2, delay: 15, duration: 22, color: "rgba(34, 211, 238, 0.34)" },
+  { left: 66, top: 70, size: 1.5, delay: 1, duration: 25, color: "rgba(255, 79, 216, 0.2)" },
+  { left: 74, top: 92, size: 2, delay: 8, duration: 23, color: "rgba(34, 211, 238, 0.3)" },
+  { left: 82, top: 66, size: 1.5, delay: 11, duration: 27, color: "rgba(234, 242, 255, 0.25)" },
+  { left: 90, top: 86, size: 2, delay: 5, duration: 24, color: "rgba(34, 211, 238, 0.36)" },
+  { left: 96, top: 74, size: 1.5, delay: 14, duration: 26, color: "rgba(168, 85, 247, 0.24)" },
+];
+
 export function GameHUD({
   state,
   config,
@@ -40,14 +62,45 @@ export function GameHUD({
   return (
     <main className="bg-arcade-stage relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-2 py-3 sm:px-4">
       <div className="bg-arcade-grid animate-grid-drift pointer-events-none absolute inset-0" aria-hidden />
-      <div className="crt-scanlines pointer-events-none fixed inset-0 z-40 opacity-50" aria-hidden />
+      <div
+        className="animate-bg-drift pointer-events-none absolute -inset-[10%]"
+        style={{
+          background:
+            "radial-gradient(46% 38% at 32% 24%, rgba(34, 211, 238, 0.05), transparent 70%), radial-gradient(40% 34% at 74% 78%, rgba(168, 85, 247, 0.045), transparent 70%)",
+        }}
+        aria-hidden
+      />
+      {PARTICLES.map((p, i) => (
+        <span
+          key={i}
+          className="animate-particle-rise pointer-events-none absolute rounded-full"
+          style={{
+            left: `${p.left}%`,
+            top: `${p.top}%`,
+            width: p.size,
+            height: p.size,
+            backgroundColor: p.color,
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
+          }}
+          aria-hidden
+        />
+      ))}
+      <div className="crt-scanlines animate-scanline-shimmer pointer-events-none fixed inset-0 z-40" aria-hidden />
       <div className="crt-vignette pointer-events-none fixed inset-0 z-40" aria-hidden />
 
       <div className="relative z-10 flex w-full max-w-4xl flex-col gap-2 rounded-xl border border-white/[0.05] bg-white/[0.015] p-2 sm:gap-2.5 sm:p-3">
         <header className="flex items-center justify-between gap-3 rounded-md border border-white/[0.05] bg-black/30 px-3 py-2">
-          <span className="font-display hidden text-[8px] tracking-arcade text-arcade-magenta/80 sm:block">
-            PLAYER 1
-          </span>
+          <div className="flex items-center gap-2">
+            <span
+              className="animate-pulse-glow h-1.5 w-1.5 rounded-full bg-arcade-green shadow-glow-green"
+              aria-hidden
+            />
+            <span className="font-display text-[8px] tracking-arcade text-arcade-magenta/80">
+              <span className="hidden sm:inline">PLAYER 1</span>
+              <span className="sm:hidden">P1</span>
+            </span>
+          </div>
           <div className="flex flex-col items-center gap-1">
             <span className="panel-title">High Score</span>
             <span className="font-display text-[11px] leading-none text-arcade-amber text-glow-soft tabular-nums">
@@ -65,7 +118,7 @@ export function GameHUD({
         </header>
 
         <div className="flex items-stretch justify-center gap-2 sm:gap-2.5">
-          <div className="hidden w-32 flex-col gap-2 sm:flex lg:w-40">
+          <div className="hidden w-32 flex-col gap-2 sm:flex sm:gap-2.5 lg:w-40">
             <HoldPanel heldPiece={state.heldPiece} canHold={state.canHold} />
             <Panel title="Score" accent="cyan" className="flex-1">
               <div className="flex flex-1 items-center justify-center">
@@ -102,10 +155,11 @@ export function GameHUD({
               lines={state.lines}
               combo={state.combo}
               paused={paused}
+              over={state.status === "game-over"}
             />
           </div>
 
-          <div className="hidden w-32 flex-col gap-2 sm:flex lg:w-40">
+          <div className="hidden w-32 flex-col gap-2 sm:flex sm:gap-2.5 lg:w-40">
             <NextPanel pieces={state.nextPieces} />
             <LevelDisplay level={state.level} lines={state.lines} />
             <ComboDisplay combo={state.combo} maxCombo={state.maxCombo} />

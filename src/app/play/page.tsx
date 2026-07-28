@@ -30,7 +30,7 @@ export default function PlayPage() {
 
         <div className="grid w-full grid-cols-2 gap-x-4 gap-y-1.5 border-t border-white/[0.06] pt-4">
           {HINTS.map(([key, action]) => (
-            <div key={action} className="flex items-center justify-between gap-2">
+            <div key={key} className="flex items-center justify-between gap-2">
               <span className="kbd-key">{key}</span>
               <span className="text-[9px] tracking-hud text-[color:var(--text-low)]">{action}</span>
             </div>

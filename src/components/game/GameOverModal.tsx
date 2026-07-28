@@ -46,7 +46,7 @@ export function GameOverModal({
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#02040a]/82 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#02040a]/84 p-4 backdrop-blur-lg"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -55,12 +55,16 @@ export function GameOverModal({
       aria-modal="true"
       aria-label="Game over"
     >
+      <div
+        className="animate-soft-breathe pointer-events-none absolute h-80 w-80 rounded-full bg-arcade-magenta/[0.06] blur-3xl"
+        aria-hidden
+      />
       <motion.div
-        className="glass-panel w-full max-w-sm p-6 sm:p-8"
-        initial={{ opacity: 0, y: 20, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.98 }}
-        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="glass-panel modal-depth w-full max-w-sm p-6 sm:p-8"
+        initial={{ opacity: 0, y: 16, scale: 0.97, filter: "blur(6px)" }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+        exit={{ opacity: 0, y: 12, scale: 0.98, filter: "blur(4px)" }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       >
         <motion.p
           className="panel-title text-center"

@@ -49,8 +49,7 @@ export function PiecePreview({ type, cellSize = 12, dimmed = false }: PiecePrevi
                   width: cellSize,
                   height: cellSize,
                   backgroundColor: color,
-                  boxShadow:
-                    "inset 0 2px 0 rgba(255,255,255,0.38), inset 0 -2px 0 rgba(0,0,0,0.42)",
+                  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.4), inset 1px 0 0 rgba(255,255,255,0.12), inset -1px 0 0 rgba(0,0,0,0.26), inset 0 -2px 0 rgba(0,0,0,0.44), 0 0 5px ${color}33`,
                 }
               : { width: cellSize, height: cellSize }
           }
